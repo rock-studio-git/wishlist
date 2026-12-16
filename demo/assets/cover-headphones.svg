@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="降噪耳机与海边假期">
+  <rect width="800" height="600" fill="#FFE7CF"/>
+  <circle cx="636" cy="128" r="150" fill="#FFD4A8"/>
+  <path d="M0 420 C 150 392 290 452 470 430 C 610 412 720 440 800 420 L 800 600 L 0 600 Z" fill="#FFDCBC"/>
+  <path d="M0 492 C 190 466 350 512 548 488 C 668 474 748 490 800 480 L 800 600 L 0 600 Z" fill="#F8C8A2"/>
+
+  <path d="M132 316 C 98 278 98 236 132 200" fill="none" stroke="#0FA395" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+  <path d="M82 340 C 34 284 34 228 82 174" fill="none" stroke="#0FA395" stroke-width="11" stroke-linecap="round" opacity=".28"/>
+  <path d="M668 316 C 702 278 702 236 668 200" fill="none" stroke="#FF8A3D" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+  <path d="M718 340 C 766 284 766 228 718 174" fill="none" stroke="#FF8A3D" stroke-width="11" stroke-linecap="round" opacity=".28"/>
+
+  <path d="M270 336 C 270 206 328 140 400 140 C 472 140 530 206 530 336" fill="none" stroke="#3A3348" stroke-width="40" stroke-linecap="round"/>
+  <path d="M282 296 C 294 208 340 162 400 160" fill="none" stroke="#62597A" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+
+  <rect x="214" y="306" width="104" height="180" rx="52" fill="#FF8A3D"/>
+  <rect x="242" y="326" width="48" height="140" rx="24" fill="#2B2638"/>
+  <rect x="228" y="326" width="10" height="86" rx="5" fill="#FFB57F" opacity=".85"/>
+
+  <rect x="482" y="306" width="104" height="180" rx="52" fill="#F07A2E"/>
+  <rect x="510" y="326" width="48" height="140" rx="24" fill="#2B2638"/>
+  <rect x="558" y="326" width="10" height="70" rx="5" fill="#FFB57F" opacity=".55"/>
+
+  <g transform="rotate(-7 588 470)">
+    <rect x="516" y="446" width="152" height="56" rx="28" fill="#FFF9F3" stroke="#E8BC98" stroke-width="3"/>
+    <circle cx="544" cy="474" r="9" fill="#0FA395"/>
+    <rect x="562" y="463" width="82" height="8" rx="4" fill="#D8B79D"/>
+    <rect x="562" y="478" width="52" height="8" rx="4" fill="#E9D5C4"/>
+  </g>
+</svg>

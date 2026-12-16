@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF9F3">
+  <title>愿望清单 · 广场</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <div class="device">
+    <div class="screen">
+
+      <!-- 模拟状态栏（桌面画框展示；移动端隐藏） -->
+      <div class="statusbar" aria-hidden="true">
+        <span class="statusbar__island"></span>
+        <span class="statusbar__time">9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="1"/>
+            <rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/>
+            <rect x="9.2" y="3" width="3" height="9" rx="1"/>
+            <rect x="13.8" y="0" width="3" height="12" rx="1"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M1.6 4.1a9.2 9.2 0 0 1 12.8 0"/>
+            <path d="M4.1 6.8a5.7 5.7 0 0 1 7.8 0"/>
+            <circle cx="8" cy="9.9" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+            <rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".4"/>
+            <rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8" fill="currentColor"/>
+            <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- 模拟原生导航栏（标题 + 微信胶囊） -->
+      <header class="navbar">
+        <h1 class="navbar__title">愿望清单</h1>
+        <div class="capsule" aria-label="小程序胶囊按钮（外观模拟）">
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="更多">
+            <svg width="20" height="8" viewBox="0 0 20 8" fill="currentColor" aria-hidden="true">
+              <circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="16" cy="4" r="1.7"/>
+            </svg>
+          </button>
+          <span class="capsule__split"></span>
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 页面滚动区 -->
+      <main class="page" id="page">
+
+        <!-- 开篇区 -->
+        <section class="hero" aria-label="广场介绍">
+          <div class="hero__copy">
+            <p class="hero__kicker">
+              <span class="tri" aria-hidden="true"><i></i><i></i><i></i></span>
+              愿望广场 · 三选一
+            </p>
+            <h2 class="hero__title">选哪个，<br>交给路过的人。</h2>
+            <p class="hero__sub">三个选项，一张卡片。<br>投票之前，谁选了什么都看不到。</p>
+          </div>
+          <svg class="hero__slip" viewBox="0 0 116 124" fill="none" aria-hidden="true">
+            <g transform="rotate(5 58 62)">
+              <rect x="12" y="6" width="92" height="112" rx="14" fill="#FFFFFF" stroke="#EFE7DE"/>
+              <path d="M12 36h92" stroke="#EFE7DE" stroke-dasharray="3 4"/>
+              <circle cx="28" cy="21" r="4" fill="#6B4EFF"/>
+              <rect x="38" y="17" width="30" height="7" rx="3.5" fill="#EFEBFF"/>
+              <rect x="20" y="44" width="76" height="21" rx="7" fill="#FFF1E6"/>
+              <circle cx="30" cy="54.5" r="4" fill="#FF8A3D"/>
+              <rect x="39" y="51.5" width="42" height="6" rx="3" fill="#FFC89C"/>
+              <rect x="20" y="69" width="76" height="21" rx="7" fill="#E4F6F4"/>
+              <circle cx="30" cy="79.5" r="4" fill="#0FA395"/>
+              <rect x="39" y="76.5" width="34" height="6" rx="3" fill="#9EDDD6"/>
+              <rect x="20" y="94" width="76" height="21" rx="7" fill="#F3F0F4"/>
+              <circle cx="30" cy="104.5" r="4" fill="#8B8398"/>
+              <rect x="39" y="101.5" width="24" height="6" rx="3" fill="#D7D2DE"/>
+            </g>
+            <circle cx="6" cy="34" r="4" fill="#FFD3A6"/>
+            <circle cx="110" cy="94" r="3" fill="#C9BFFB"/>
+          </svg>
+        </section>
+
+        <!-- 标签筛选（吸顶） -->
+        <nav class="tagbar" id="tagbar" aria-label="按标签筛选卡片">
+          <button class="chip" type="button" data-tag="全部" aria-pressed="true">全部</button>
+          <button class="chip" type="button" data-tag="数码" aria-pressed="false">数码</button>
+          <button class="chip" type="button" data-tag="穿搭" aria-pressed="false">穿搭</button>
+          <button class="chip" type="button" data-tag="美食" aria-pressed="false">美食</button>
+          <button class="chip" type="button" data-tag="生活" aria-pressed="false">生活</button>
+          <button class="chip" type="button" data-tag="职场" aria-pressed="false">职场</button>
+          <button class="chip" type="button" data-tag="恋爱" aria-pressed="false">恋爱</button>
+          <button class="chip" type="button" data-tag="学习" aria-pressed="false">学习</button>
+          <button class="chip" type="button" data-tag="游戏" aria-pressed="false">游戏</button>
+          <button class="chip" type="button" data-tag="旅行" aria-pressed="false">旅行</button>
+          <button class="chip" type="button" data-tag="家居" aria-pressed="false">家居</button>
+        </nav>
+
+        <!-- 首屏骨架屏（加载示意，约 0.4s 后由脚本隐藏） -->
+        <div class="skeleton" id="skeleton" aria-hidden="true">
+          <div class="sk-card">
+            <div class="sk--head"><div class="sk sk--avatar"></div><div class="sk sk--name"></div></div>
+            <div class="sk sk--title"></div>
+            <div class="sk sk--opt"></div>
+            <div class="sk sk--opt"></div>
+            <div class="sk sk--foot"></div>
+          </div>
+          <div class="sk-card">
+            <div class="sk--head"><div class="sk sk--avatar"></div><div class="sk sk--name"></div></div>
+            <div class="sk sk--title"></div>
+            <div class="sk sk--opt"></div>
+            <div class="sk sk--opt"></div>
+            <div class="sk sk--foot"></div>
+          </div>
+        </div>
+
+        <!-- Feed 流 -->
+        <section class="feed" id="feed" aria-label="话题卡片流" hidden>
+
+          <!-- 1 · 无图 · 进行中 -->
+          <article class="card" role="button" tabindex="0" data-tags="职场 学习" data-title="毕业第一份工作">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-1)" aria-hidden="true">阿</span>
+              <span class="card__name">阿栗</span>
+              <i class="flag flag--cn" role="img" aria-label="中国"></i>
+              <span class="card__time">12 分钟前</span>
+              <span class="badge badge--ongoing">进行中</span>
+            </div>
+            <h3 class="card__title">毕业第一份工作：去大厂卷，还是去小公司做全栈？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>去大厂，平台和履历更稳</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>去小公司，什么都能上手</span></div>
+            </div>
+            <div class="card__foot">
+              <div class="card__meta">128 人参与 · 36 条评论</div>
+              <div class="card__tags"><span class="tag">职场</span><span class="tag">学习</span></div>
+            </div>
+          </article>
+
+          <!-- 2 · 单图（4:3 封面）· 进行中 -->
+          <article class="card" role="button" tabindex="0" data-tags="数码 旅行" data-title="预算 800">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-4)" aria-hidden="true">反</span>
+              <span class="card__name">反向旅行家</span>
+              <i class="flag flag--fr" role="img" aria-label="法国"></i>
+              <span class="card__time">28 分钟前</span>
+              <span class="badge badge--ongoing">进行中</span>
+            </div>
+            <h3 class="card__title">预算 800：先买降噪耳机，还是攒着请假去海边？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>买头戴降噪耳机</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>攒着请假去看海</span></div>
+            </div>
+            <div class="media media--single">
+              <img src="assets/cover-headphones.svg" alt="耳机与海边假期的插画" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card__foot">
+              <div class="card__meta">96 人参与 · 21 条评论</div>
+              <div class="card__tags"><span class="tag">数码</span><span class="tag">旅行</span></div>
+            </div>
+          </article>
+
+          <!-- 3 · 已结束 · 已解决 -->
+          <article class="card" role="button" tabindex="0" data-tags="旅行 生活" data-title="周末两天">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-7)" aria-hidden="true">凌</span>
+              <span class="card__name">凌晨三点</span>
+              <i class="flag flag--us" role="img" aria-label="美国"></i>
+              <span class="card__time">2 小时前</span>
+              <span class="badge badge--ended">已结束</span>
+            </div>
+            <h3 class="card__title">周末两天：去露营看日出，还是宅家补觉？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>去露营看日出</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>宅家补觉点外卖</span></div>
+            </div>
+            <div class="card__foot">
+              <div class="card__meta"><span class="solved-chip">已解决</span>64 人参与 · 18 条评论</div>
+              <div class="card__tags"><span class="tag">旅行</span><span class="tag">生活</span></div>
+            </div>
+          </article>
+
+          <!-- 4 · 三图（1:1 网格）· 进行中 -->
+          <article class="card" role="button" tabindex="0" data-tags="生活 职场" data-title="租房">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-6)" aria-hidden="true">M</span>
+              <span class="card__name">Momo</span>
+              <i class="flag flag--jp" role="img" aria-label="日本"></i>
+              <span class="card__time">3 小时前</span>
+              <span class="badge badge--ongoing">进行中</span>
+            </div>
+            <h3 class="card__title">租房：离公司近的老破小，还是远一点的新小区？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>老破小，通勤 10 分钟</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>新小区，通勤 50 分钟</span></div>
+            </div>
+            <div class="media media--grid">
+              <img src="assets/room-1.svg" alt="老小区窗边的绿植" width="300" height="300" loading="lazy">
+              <img src="assets/room-2.svg" alt="傍晚的新小区" width="300" height="300" loading="lazy">
+              <img src="assets/room-3.svg" alt="沙发与落地灯" width="300" height="300" loading="lazy">
+            </div>
+            <div class="card__foot">
+              <div class="card__meta">87 人参与 · 24 条评论</div>
+              <div class="card__tags"><span class="tag">生活</span><span class="tag">职场</span></div>
+            </div>
+          </article>
+
+          <!-- 5 · 无图 · 进行中 -->
+          <article class="card" role="button" tabindex="0" data-tags="恋爱 美食" data-title="第一次见家长">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-3)" aria-hidden="true">小</span>
+              <span class="card__name">小满</span>
+              <i class="flag flag--cn" role="img" aria-label="中国"></i>
+              <span class="card__time">5 小时前</span>
+              <span class="badge badge--ongoing">进行中</span>
+            </div>
+            <h3 class="card__title">第一次见家长：下厨做一桌，还是直接订餐厅？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>自己下厨，显得有诚意</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>订家好餐厅，大家都轻松</span></div>
+            </div>
+            <div class="card__foot">
+              <div class="card__meta">52 人参与 · 17 条评论</div>
+              <div class="card__tags"><span class="tag">恋爱</span><span class="tag">美食</span></div>
+            </div>
+          </article>
+
+          <!-- 6 · 无图 · 进行中 -->
+          <article class="card" role="button" tabindex="0" data-tags="职场 生活" data-title="夏天通勤">
+            <div class="card__head">
+              <span class="avatar" style="background:var(--color-avatar-2)" aria-hidden="true">K</span>
+              <span class="card__name">Kai</span>
+              <i class="flag flag--sg" role="img" aria-label="新加坡"></i>
+              <span class="card__time">昨天 21:14</span>
+              <span class="badge badge--ongoing">进行中</span>
+            </div>
+            <h3 class="card__title">夏天通勤：买电动车，还是办地铁月卡？</h3>
+            <div class="opts">
+              <div class="opt opt--a"><i class="opt__dot"></i><span>买电动车，说走就走</span></div>
+              <div class="opt opt--b"><i class="opt__dot"></i><span>地铁月卡，风雨无阻</span></div>
+            </div>
+            <div class="card__foot">
+              <div class="card__meta">41 人参与 · 9 条评论</div>
+              <div class="card__tags"><span class="tag">职场</span><span class="tag">生活</span></div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- 到底提示 -->
+        <div class="feed-end" id="feedEnd" hidden>到底啦，没有更多纠结了</div>
+
+        <!-- 空状态（筛选无结果时显示） -->
+        <section class="empty" id="empty" aria-live="polite">
+          <svg class="empty__art" viewBox="0 0 132 132" fill="none" aria-hidden="true">
+            <rect x="22" y="18" width="88" height="100" rx="14" fill="#FFFFFF" stroke="#DFD5C9" stroke-width="2" stroke-dasharray="5 5"/>
+            <g transform="rotate(-5 66 68)">
+              <rect x="30" y="34" width="72" height="22" rx="8" fill="#FFF1E6"/>
+              <circle cx="42" cy="45" r="4.5" fill="#FF8A3D"/>
+              <rect x="52" y="41" width="38" height="7" rx="3.5" fill="#FFD4B5"/>
+              <rect x="30" y="62" width="72" height="22" rx="8" fill="#E4F6F4"/>
+              <circle cx="42" cy="73" r="4.5" fill="#0FA395"/>
+              <rect x="52" y="69" width="30" height="7" rx="3.5" fill="#B9E3DF"/>
+              <rect x="30" y="90" width="72" height="22" rx="8" fill="#F3F0F4"/>
+              <circle cx="42" cy="101" r="4.5" fill="#8B8398"/>
+              <rect x="52" y="97" width="22" height="7" rx="3.5" fill="#DED9E4"/>
+            </g>
+            <circle cx="106" cy="26" r="5" fill="#FFD3A6"/>
+            <circle cx="20" cy="96" r="3.5" fill="#EFEBFF"/>
+          </svg>
+          <h3 class="empty__title" id="emptyTitle">这个标签下还很安静</h3>
+          <p class="empty__desc">换个标签看看，或者先抛个纠结？</p>
+          <button class="btn btn--secondary" type="button" data-toast="发布页随后产出，先确认首页吧">去发布一个</button>
+        </section>
+
+      </main>
+
+      <!-- 底部 TabBar -->
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tab is-active" type="button" aria-current="page" data-toast="已经是广场首页啦">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="7" width="14" height="13" rx="3"/>
+            <path d="M8 4h9a3 3 0 0 1 3 3v8"/>
+            <circle cx="8.6" cy="11.4" r="1.1" fill="currentColor" stroke="none"/>
+            <path d="M11.8 11.4h3M11.8 15.2h3"/>
+          </svg>
+          <span class="tab__label">广场</span>
+        </button>
+        <button class="tab tab--publish" type="button" data-toast="发布页随后产出，先确认首页吧" aria-label="发布卡片">
+          <span class="fab" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </span>
+          <span class="tab__label">发布</span>
+        </button>
+        <button class="tab" type="button" data-toast="个人主页随后产出，先确认首页吧">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8.2" r="3.6"/>
+            <path d="M4.8 20c.8-3.8 3.7-5.8 7.2-5.8s6.4 2 7.2 5.8"/>
+          </svg>
+          <span class="tab__label">我的</span>
+        </button>
+      </nav>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
