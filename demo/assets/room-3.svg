@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="沙发与落地灯">
-  <rect width="300" height="300" fill="#FBE3D6"/>
-  <rect x="0" y="236" width="300" height="64" fill="#F1CDB5"/>
-  <rect x="30" y="44" width="72" height="88" rx="6" fill="#FFF9F3" stroke="#E7BE9E" stroke-width="4"/>
-  <circle cx="58" cy="76" r="14" fill="#FF8A3D"/>
-  <path d="M38 116 C 52 102 68 110 94 96 L94 124 L38 124 Z" fill="#0FA395" opacity=".8"/>
-  <rect x="70" y="150" width="160" height="92" rx="22" fill="#0FA395"/>
-  <rect x="84" y="126" width="64" height="58" rx="16" fill="#14B3A4"/>
-  <rect x="152" y="126" width="64" height="58" rx="16" fill="#14B3A4"/>
-  <rect x="60" y="172" width="30" height="70" rx="15" fill="#0C8B7F"/>
-  <rect x="210" y="172" width="30" height="70" rx="15" fill="#0C8B7F"/>
-  <rect x="96" y="210" width="108" height="16" rx="8" fill="#0C8B7F" opacity=".55"/>
+  <rect width="300" height="300" fill="#F9F1E3"/>
+  <rect x="0" y="236" width="300" height="64" fill="#EADCC8"/>
+  <rect x="30" y="44" width="72" height="88" rx="6" fill="#FFFFFF" stroke="#D6D0C4" stroke-width="3"/>
+  <circle cx="58" cy="76" r="14" fill="#E0722B"/>
+  <path d="M38 116 C 52 102 68 110 94 96 L94 124 L38 124 Z" fill="#3D6FB8" opacity=".6"/>
+  <rect x="70" y="150" width="160" height="92" rx="22" fill="#2B5949"/>
+  <rect x="84" y="126" width="64" height="58" rx="16" fill="#3E6C58"/>
+  <rect x="152" y="126" width="64" height="58" rx="16" fill="#3E6C58"/>
+  <rect x="60" y="172" width="30" height="70" rx="15" fill="#1E4337"/>
+  <rect x="210" y="172" width="30" height="70" rx="15" fill="#1E4337"/>
+  <rect x="96" y="210" width="108" height="16" rx="8" fill="#1E4337" opacity=".5"/>
   <rect x="82" y="252" width="12" height="20" rx="4" fill="#6B5A4B"/>
   <rect x="206" y="252" width="12" height="20" rx="4" fill="#6B5A4B"/>
-  <rect x="166" y="158" width="42" height="38" rx="12" fill="#FFD98C"/>
+  <rect x="166" y="158" width="42" height="38" rx="12" fill="#D9A441"/>
   <path d="M266 82 V244" stroke="#6B5A4B" stroke-width="6" stroke-linecap="round"/>
-  <path d="M242 86 H290 L280 50 H252 Z" fill="#FFD98C"/>
+  <path d="M242 86 H290 L280 50 H252 Z" fill="#D9A441"/>
   <ellipse cx="266" cy="248" rx="26" ry="6" fill="#6B5A4B"/>
 </svg>

@@ -13,7 +13,7 @@
   var tagbar = $('#tagbar');
   var toast = $('#toast');
   var cards = $$('.card');
-  var chips = $$('.chip');
+  var tabs = $$('.tag-tab');
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -56,7 +56,7 @@
     }, 1800);
   }
 
-  /* ---------- 3. 标签筛选（PRD 2.2-B #8） ---------- */
+  /* ---------- 3. 标签筛选（PRD 2.2-B #8：按标签筛选） ---------- */
 
   var activeTag = '全部';
 
@@ -76,11 +76,11 @@
     updateFeedMeta(visible);
   }
 
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      activeTag = chip.dataset.tag;
-      chips.forEach(function (item) {
-        item.setAttribute('aria-pressed', String(item === chip));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activeTag = tab.dataset.tag;
+      tabs.forEach(function (item) {
+        item.setAttribute('aria-selected', String(item === tab));
       });
       applyFilter();
 

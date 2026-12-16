@@ -1,61 +1,66 @@
 /* ============================================================
    愿望清单 · Design Tokens（Web 模拟小程序）
-   来源：docs/02-设计规范文档.md v1.0
+   来源：docs/02-设计规范文档.md v2.0（松墨绿 · 奶油纸 · 白卡内容井）
    映射：设计稿 750rpx → Web 375px 视口，1rpx = 0.5px
    Token 名与 02 保持一致，仅数值按 0.5 倍换算为 px
    ============================================================ */
 
 :root {
-  /* ---------- 品牌色 · 许愿紫（3.1） ---------- */
-  --color-primary: #6B4EFF;
-  --color-primary-press: #5A3FE0;
-  --color-primary-soft: #EFEBFF;
-  --color-primary-deep: #4B32C8;
+  /* ---------- 品牌色 · 松墨绿（02 3.1） ---------- */
+  --color-primary: #2B5949;
+  --color-primary-press: #234A3D;
+  --color-primary-soft: #E8EFEA;
+  --color-primary-deep: #1E4337;
 
-  /* ---------- 中性色（3.2） ---------- */
-  --color-ink-1: #241F2E;
-  --color-ink-2: #5F5870;
-  --color-ink-3: #6F687E;
-  --color-ink-4: #C4BECC;
+  /* ---------- 中性色（02 3.2） ---------- */
+  --color-ink-1: #1F2521;
+  --color-ink-2: #454C47;
+  --color-ink-3: #5F6761;
+  --color-ink-4: #B2B5AE;
   --color-ink-inverse: #FFFFFF;
-  --color-bg-page: #FFF9F3;
+  --color-bg-page: #F2F0EA;
   --color-bg-card: #FFFFFF;
-  --color-bg-sunken: #F7F1EA;
-  --color-border: #EFE7DE;
-  --color-border-strong: #DFD5C9;
-  --color-mask: rgba(36, 31, 46, 0.45);
-  --color-disabled-bg: #E7E3EF;
+  --color-bg-sunken: #F6F4EF;
+  --color-bg-hero-start: #E9F0EA;
+  --color-bg-hero-end: #FAF3E4;
+  --color-border: #E8E3DA;
+  --color-border-strong: #D6D0C4;
+  --color-mask: rgba(31, 37, 33, 0.45);
+  --color-disabled-bg: #E4E5DF;
 
-  /* ---------- 选项三色（3.3）：A 橙 / B 青 / 都不选 灰 ---------- */
-  --color-opt-a: #FF8A3D;
-  --color-opt-a-soft: #FFF1E6;
-  --color-opt-b: #0FA395;
-  --color-opt-b-soft: #E4F6F4;
-  --color-opt-none: #8B8398;
-  --color-opt-none-soft: #F3F0F4;
+  /* ---------- 选项三色（02 3.3）：A 陶橙 / B 雾蓝 / 都不选 暖灰 ---------- */
+  --color-opt-a: #E0722B;
+  --color-opt-a-soft: #FBEAE0;
+  --color-opt-a-deep: #A34A15;
+  --color-opt-b: #3D6FB8;
+  --color-opt-b-soft: #E8F0FA;
+  --color-opt-b-deep: #274E86;
+  --color-opt-none: #8C8794;
+  --color-opt-none-soft: #F0EEF1;
+  --color-opt-none-deep: #5D5866;
 
-  /* ---------- 默认头像 8 色板（3.6）：对白色字符均 ≥ 4.5:1 ---------- */
-  --color-avatar-1: #BE5222;
-  --color-avatar-2: #97640E;
-  --color-avatar-3: #147C6F;
-  --color-avatar-4: #3D73D6;
-  --color-avatar-5: #6B4EFF;
-  --color-avatar-6: #B23F6C;
-  --color-avatar-7: #55657C;
-  --color-avatar-8: #87604A;
+  /* ---------- 默认头像 8 色板（02 3.6）：对白色字符均 ≥ 4.5:1 ---------- */
+  --color-avatar-1: #B4542B;
+  --color-avatar-2: #8F6210;
+  --color-avatar-3: #1F7A6C;
+  --color-avatar-4: #3A66B8;
+  --color-avatar-5: #7A4C82;
+  --color-avatar-6: #A84665;
+  --color-avatar-7: #58632F;
+  --color-avatar-8: #6B4A37;
 
   /* ---------- Demo 展示用（仅 Web 画框外部，不属于小程序产品视觉） ---------- */
-  --color-demo-backdrop: #E9E5EF;
+  --color-demo-backdrop: #D9DDD8;
 
-  /* ---------- 功能色（3.4） ---------- */
-  --color-success: #1BA672;
-  --color-warning: #E89A1C;
-  --color-error: #E5484D;
-  --color-gold: #D99A1F;
-  --color-gold-soft: #FFF5DD;
-  --color-gold-deep: #8F5E09;
+  /* ---------- 功能色（02 3.4） ---------- */
+  --color-success: #256F50;
+  --color-warning: #8A5E0C;
+  --color-error: #B5413A;
+  --color-gold: #C9962E;
+  --color-gold-soft: #FBF1D8;
+  --color-gold-deep: #795910;
 
-  /* ---------- 字体（第四章） ---------- */
+  /* ---------- 字体（02 第四章） ---------- */
   --font-family-base: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   --font-display: 24px;   /* 48rpx */
   --font-h1: 20px;        /* 40rpx */
@@ -68,11 +73,11 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --line-height-tight: 1.3;
-  --line-height-normal: 1.5;
-  --line-height-loose: 1.6;
+  --line-height-tight: 1.35;
+  --line-height-normal: 1.55;
+  --line-height-loose: 1.7;
 
-  /* ---------- 间距（5.1）：8rpx 基准 ---------- */
+  /* ---------- 间距（02 5.1）：8rpx 基准 ---------- */
   --space-1: 2px;   /* 4rpx */
   --space-2: 4px;   /* 8rpx */
   --space-3: 8px;   /* 16rpx */
@@ -81,24 +86,24 @@
   --space-6: 24px;  /* 48rpx */
   --space-7: 32px;  /* 64rpx */
 
-  /* ---------- 圆角（5.2） ---------- */
+  /* ---------- 圆角（02 5.2） ---------- */
   --radius-xs: 4px;     /* 8rpx */
   --radius-sm: 8px;     /* 16rpx */
   --radius-md: 12px;    /* 24rpx */
   --radius-lg: 16px;    /* 32rpx */
   --radius-pill: 999px;
 
-  /* ---------- 阴影（5.3） ---------- */
-  --shadow-card: 0 4px 12px rgba(36, 31, 46, 0.06);
-  --shadow-pop: 0 8px 24px rgba(36, 31, 46, 0.12);
+  /* ---------- 阴影（02 5.3） ---------- */
+  --shadow-card: 0 2px 8px rgba(31, 37, 33, 0.04);
+  --shadow-pop: 0 16px 40px rgba(31, 37, 33, 0.14);
 
-  /* ---------- 层级（5.4） ---------- */
+  /* ---------- 层级（02 5.4） ---------- */
   --z-sticky: 10;
   --z-mask: 100;
   --z-popup: 200;
   --z-toast: 300;
 
-  /* ---------- 动效（8.1） ---------- */
+  /* ---------- 动效（02 8.1） ---------- */
   --motion-fast: 150ms;
   --motion-base: 250ms;
   --motion-slow: 400ms;
@@ -106,7 +111,7 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ---------- 布局基准（5.5 / 2.3） ---------- */
+  /* ---------- 布局基准（02 5.5 / 2.3） ---------- */
   --layout-width: 375px;       /* 750rpx 设计宽 */
   --layout-touch: 44px;        /* 88rpx 最小热区 */
 }

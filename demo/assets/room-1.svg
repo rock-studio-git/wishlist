@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="老小区窗边的绿植">
-  <rect width="300" height="300" fill="#F9E2C8"/>
-  <rect x="0" y="232" width="300" height="68" fill="#EBC9A8"/>
-  <rect x="34" y="36" width="146" height="156" rx="12" fill="#FFF9F3"/>
-  <rect x="46" y="48" width="122" height="132" rx="6" fill="#FFD5AA"/>
-  <circle cx="128" cy="94" r="28" fill="#FF8A3D"/>
-  <path d="M46 150 C 78 130 108 152 168 132 L168 180 L46 180 Z" fill="#0FA395" opacity=".88"/>
-  <path d="M107 48 V180 M46 112 H168" stroke="#FFF9F3" stroke-width="7"/>
-  <path d="M232 128 C 212 96 208 72 216 56 C 236 72 242 98 240 122 Z" fill="#1F9C8C"/>
-  <path d="M240 128 C 246 96 262 78 282 72 C 282 96 268 118 246 132 Z" fill="#178A7C"/>
-  <path d="M236 150 C 224 122 222 102 228 88 C 244 104 248 126 244 150 Z" fill="#0FA395" opacity=".8"/>
-  <path d="M216 150 H260 L252 206 C 250 214 244 218 238 218 C 232 218 226 214 224 206 Z" fill="#D98C55"/>
-  <rect x="212" y="144" width="52" height="14" rx="7" fill="#E8A06C"/>
-  <line x1="206" y1="226" x2="274" y2="226" stroke="#D9B08C" stroke-width="4" stroke-linecap="round"/>
+  <rect width="300" height="300" fill="#F7EEDE"/>
+  <rect x="0" y="232" width="300" height="68" fill="#E8D9C2"/>
+  <rect x="34" y="36" width="146" height="156" rx="12" fill="#FFFFFF"/>
+  <rect x="46" y="48" width="122" height="132" rx="6" fill="#DDE8EC"/>
+  <circle cx="128" cy="94" r="28" fill="#E0722B" opacity=".85"/>
+  <path d="M46 150 C 78 130 108 152 168 132 L168 180 L46 180 Z" fill="#3D6FB8" opacity=".55"/>
+  <path d="M46 166 C 86 150 124 168 168 152 L168 180 L46 180 Z" fill="#3E6C58" opacity=".65"/>
+  <path d="M107 48 V180 M46 112 H168" stroke="#FFFFFF" stroke-width="7"/>
+  <path d="M232 128 C 212 96 208 72 216 56 C 236 72 242 98 240 122 Z" fill="#2B5949"/>
+  <path d="M240 128 C 246 96 262 78 282 72 C 282 96 268 118 246 132 Z" fill="#3E6C58"/>
+  <path d="M236 150 C 224 122 222 102 228 88 C 244 104 248 126 244 150 Z" fill="#2B5949" opacity=".8"/>
+  <path d="M216 150 H260 L252 206 C 250 214 244 218 238 218 C 232 218 226 214 224 206 Z" fill="#C96A3B"/>
+  <rect x="212" y="144" width="52" height="14" rx="7" fill="#D88050"/>
+  <line x1="206" y1="226" x2="274" y2="226" stroke="#D6D0C4" stroke-width="4" stroke-linecap="round"/>
 </svg>

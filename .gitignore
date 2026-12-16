@@ -42,3 +42,7 @@ secrets/
 .workbuddy/*
 !.workbuddy/memory/
 !.workbuddy/memory/**
+
+# 本地预览产物与 Owner 提供的竞品参考截图（仅本地参考，不随公开仓库分发）
+.preview/
+参考图/
