@@ -94,36 +94,8 @@
           <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="家居">家居</button>
         </nav>
 
-        <!-- 首屏骨架屏（按 v2.0 卡片结构，加载示意，约 0.4s 后由脚本隐藏） -->
-        <div class="skeleton" id="skeleton" aria-hidden="true">
-          <div class="sk-card">
-            <div class="sk-head">
-              <div class="sk sk-avatar"></div>
-              <div class="sk-lines"><div class="sk sk-name"></div><div class="sk sk-time"></div></div>
-            </div>
-            <div class="sk-well">
-              <div class="sk sk-title"></div>
-              <div class="sk sk-opt"></div>
-              <div class="sk sk-opt"></div>
-            </div>
-            <div class="sk sk-foot"></div>
-          </div>
-          <div class="sk-card">
-            <div class="sk-head">
-              <div class="sk sk-avatar"></div>
-              <div class="sk-lines"><div class="sk sk-name"></div><div class="sk sk-time"></div></div>
-            </div>
-            <div class="sk-well">
-              <div class="sk sk-title"></div>
-              <div class="sk sk-opt"></div>
-              <div class="sk sk-opt"></div>
-            </div>
-            <div class="sk sk-foot"></div>
-          </div>
-        </div>
-
-        <!-- Feed 流（PRD 2.2-B：时间线倒序 + 标签筛选） -->
-        <section class="feed" id="feed" aria-label="话题卡片流" hidden>
+        <!-- Feed 流（PRD 2.2-B：时间线倒序 + 标签筛选；进入即渲染，不做骨架屏 / 进度条） -->
+        <section class="feed" id="feed" aria-label="话题卡片流">
 
           <!-- 1 · 纯文 · 进行中 -->
           <article class="card" role="button" tabindex="0" data-tags="职场 学习" data-title="毕业第一份工作">

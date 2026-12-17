@@ -5,7 +5,6 @@
   var $$ = function (sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); };
 
   var page = $('#page');
-  var skeleton = $('#skeleton');
   var feed = $('#feed');
   var feedEnd = $('#feedEnd');
   var empty = $('#empty');
@@ -17,7 +16,7 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- 1. 首屏骨架屏 → 展示 Feed ---------- */
+  /* ---------- 1. Feed 尾部提示 / 空态（进入即渲染，无骨架屏） ---------- */
 
   function updateFeedMeta(visibleCount) {
     var count = typeof visibleCount === 'number'
@@ -30,17 +29,7 @@
     empty.classList.toggle('is-show', !hasCards);
   }
 
-  function revealFeed() {
-    skeleton.hidden = true;
-    feed.hidden = false;
-    updateFeedMeta();
-  }
-
-  if (reduceMotion) {
-    revealFeed();
-  } else {
-    window.setTimeout(revealFeed, 420);
-  }
+  updateFeedMeta();
 
   /* ---------- 2. Toast（6.10） ---------- */
 
