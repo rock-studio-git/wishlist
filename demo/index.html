@@ -84,7 +84,7 @@
         <section class="feed" id="feed" aria-label="话题卡片流">
 
           <!-- 1 · 纯文 · 进行中 -->
-          <article class="card" role="button" tabindex="0" data-tags="职场 学习" data-title="毕业第一份工作">
+          <article class="card" role="button" tabindex="0" data-id="1" data-tags="职场 学习" data-title="毕业第一份工作">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-1)" aria-hidden="true">阿</span>
               <div class="card__who">
@@ -103,13 +103,13 @@
               </div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">128 人参与 · 36 条评论</span>
+              <span class="card__meta">128 人参与 · 4 条评论</span>
               <span class="card__tags"><span class="tag">#职场</span><span class="tag">#学习</span></span>
             </footer>
           </article>
 
           <!-- 2 · 单图（4:3 封面）· 进行中 -->
-          <article class="card" role="button" tabindex="0" data-tags="数码 旅行" data-title="预算 800">
+          <article class="card" role="button" tabindex="0" data-id="2" data-tags="数码 旅行" data-title="预算 800">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-4)" aria-hidden="true">反</span>
               <div class="card__who">
@@ -131,13 +131,13 @@
               </div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">96 人参与 · 21 条评论</span>
+              <span class="card__meta">96 人参与 · 3 条评论</span>
               <span class="card__tags"><span class="tag">#数码</span><span class="tag">#旅行</span></span>
             </footer>
           </article>
 
           <!-- 3 · 已结束 · 已解决 -->
-          <article class="card" role="button" tabindex="0" data-tags="旅行 生活" data-title="周末两天">
+          <article class="card" role="button" tabindex="0" data-id="3" data-tags="旅行 生活" data-title="周末两天">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-7)" aria-hidden="true">凌</span>
               <div class="card__who">
@@ -157,13 +157,13 @@
               <div class="card__note"><strong>已解决</strong><span>· 卡片已结束，仅可查看</span></div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">64 人参与 · 18 条评论</span>
+              <span class="card__meta">64 人参与 · 3 条评论</span>
               <span class="card__tags"><span class="tag">#旅行</span><span class="tag">#生活</span></span>
             </footer>
           </article>
 
           <!-- 4 · 三图（1:1 网格）· 进行中 -->
-          <article class="card" role="button" tabindex="0" data-tags="生活 职场" data-title="租房">
+          <article class="card" role="button" tabindex="0" data-id="4" data-tags="生活 职场" data-title="租房">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-6)" aria-hidden="true">M</span>
               <div class="card__who">
@@ -187,13 +187,13 @@
               </div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">87 人参与 · 24 条评论</span>
+              <span class="card__meta">87 人参与 · 3 条评论</span>
               <span class="card__tags"><span class="tag">#生活</span><span class="tag">#职场</span></span>
             </footer>
           </article>
 
           <!-- 5 · 纯文 · 进行中 -->
-          <article class="card" role="button" tabindex="0" data-tags="恋爱 美食" data-title="第一次见家长">
+          <article class="card" role="button" tabindex="0" data-id="5" data-tags="恋爱 美食" data-title="第一次见家长">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-3)" aria-hidden="true">小</span>
               <div class="card__who">
@@ -212,13 +212,13 @@
               </div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">52 人参与 · 17 条评论</span>
+              <span class="card__meta">52 人参与 · 3 条评论</span>
               <span class="card__tags"><span class="tag">#恋爱</span><span class="tag">#美食</span></span>
             </footer>
           </article>
 
           <!-- 6 · 纯文 · 进行中 -->
-          <article class="card" role="button" tabindex="0" data-tags="职场 生活" data-title="夏天通勤">
+          <article class="card" role="button" tabindex="0" data-id="6" data-tags="职场 生活" data-title="夏天通勤">
             <header class="card__head">
               <span class="avatar" style="background:var(--color-avatar-2)" aria-hidden="true">K</span>
               <div class="card__who">
@@ -237,7 +237,7 @@
               </div>
             </div>
             <footer class="card__foot">
-              <span class="card__meta">41 人参与 · 9 条评论</span>
+              <span class="card__meta">41 人参与 · 2 条评论</span>
               <span class="card__tags"><span class="tag">#职场</span><span class="tag">#生活</span></span>
             </footer>
           </article>
@@ -269,7 +269,14 @@
 
       </main>
 
-      <!-- 底部 TabBar（广场 / 发布 / 我的；白底 + 深绿圆形选中图标） -->
+      <!-- 广场悬浮发布按钮（FAB，v3.1 Q-01：仅广场页出现；进入发布页 P3） -->
+      <button class="fab" type="button" aria-label="发布卡片" data-toast="发布页随后产出，先确认详情页视觉吧">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+
+      <!-- 底部 TabBar（v3.1：广场 / 我的 两 Tab；白底 + 深绿圆形选中图标） -->
       <nav class="tabbar" aria-label="主导航">
         <button class="tab is-active" type="button" aria-current="page" data-toast="已经是广场首页啦">
           <span class="tab__icon">
@@ -280,15 +287,7 @@
           </span>
           <span class="tab__label">广场</span>
         </button>
-        <button class="tab tab--publish" type="button" data-toast="发布页随后产出，先确认首页视觉吧" aria-label="发布卡片">
-          <span class="tab__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-          </span>
-          <span class="tab__label">发布</span>
-        </button>
-        <button class="tab" type="button" data-toast="个人主页随后产出，先确认首页视觉吧">
+        <button class="tab" type="button" data-toast="个人主页随后产出，先确认详情页视觉吧">
           <span class="tab__icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8.2" r="3.4"/>

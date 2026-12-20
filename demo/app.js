@@ -36,11 +36,12 @@
     }, 1800);
   }
 
-  /* ---------- 3. 卡片与占位入口 ---------- */
+  /* ---------- 3. 卡片 → P2 卡片详情（v3.1） ---------- */
 
   cards.forEach(function (card) {
     function openDetail() {
-      showToast('详情页随后产出，先确认首页视觉吧');
+      var id = card.dataset.id || '1';
+      window.location.href = 'detail.html?id=' + encodeURIComponent(id);
     }
 
     card.addEventListener('click', openDetail);
@@ -51,6 +52,8 @@
       }
     });
   });
+
+  /* ---------- 4. 占位入口（发布 FAB / 我的 Tab / 微信胶囊 / 空态按钮） ---------- */
 
   $$('[data-toast]').forEach(function (el) {
     el.addEventListener('click', function () {
