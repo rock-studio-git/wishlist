@@ -1,0 +1,22 @@
+/* ============================================================
+   Noto Sans SC（思源黑体）—— 自托管字体子集
+   依据：docs/02-设计规范文档.md v3.0 第四章
+   来源：notofonts/noto-cjk（SIL Open Font License 1.1）
+   仅 Regular 400 / Bold 700 两档；字符覆盖项目文档与 Demo 页面常用字
+   ============================================================ */
+
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../assets/fonts/noto-sans-sc-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../assets/fonts/noto-sans-sc-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

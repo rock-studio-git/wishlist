@@ -1,6 +1,6 @@
 /* ============================================================
    愿望清单 · Design Tokens（Web 模拟小程序）
-   来源：docs/02-设计规范文档.md v2.0（松墨绿 · 奶油纸 · 白卡内容井）
+   来源：docs/02-设计规范文档.md v3.0（松墨绿 · 奶油纸 · 白卡内容井 · Noto Sans SC）
    映射：设计稿 750rpx → Web 375px 视口，1rpx = 0.5px
    Token 名与 02 保持一致，仅数值按 0.5 倍换算为 px
    ============================================================ */
@@ -60,19 +60,15 @@
   --color-gold-soft: #FBF1D8;
   --color-gold-deep: #795910;
 
-  /* ---------- 字体（02 第四章） ---------- */
-  --font-family-base: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --font-display: 24px;   /* 48rpx */
-  --font-h1: 20px;        /* 40rpx */
-  --font-h2: 18px;        /* 36rpx */
-  --font-h3: 16px;        /* 32rpx */
-  --font-body: 14px;      /* 28rpx */
-  --font-body-sm: 13px;   /* 26rpx */
-  --font-caption: 12px;   /* 24rpx */
-  --font-micro: 10px;     /* 20rpx */
+  /* ---------- 字体（02 第四章 v3.0）：唯一字体 Noto Sans SC（思源黑体） ---------- */
+  --font-family-base: "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: 24px;   /* 48rpx · 大标题：空态 / 结果 / 大数字 */
+  --font-title: 18px;     /* 36rpx · 标题：导航栏 / 开篇 / 卡片标题 / 区块 / 弹层 */
+  --font-body: 15px;      /* 30rpx · 正文：段落 / 选项 / 按钮 / 输入 / 评论 */
+  --font-sub: 13px;       /* 26rpx · 次要正文：副说明 / 姓名 / 未选中 Tab / 次级按钮 */
+  --font-caption: 12px;   /* 24rpx · 元信息：时间 / 计数 / 标签 / 徽标（最小字号） */
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
   --line-height-tight: 1.35;
   --line-height-normal: 1.55;
   --line-height-loose: 1.7;

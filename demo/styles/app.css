@@ -1,6 +1,6 @@
 /* ============================================================
    愿望清单 · 广场首页（P1 / Demo）
-   样式依据：docs/02-设计规范文档.md v2.0（松墨绿 · 奶油纸 · 白卡内容井）
+   样式依据：docs/02-设计规范文档.md v3.0（松墨绿 · 奶油纸 · 白卡内容井 · Noto Sans SC）
    所有颜色 / 字号 / 间距 / 圆角 / 动效均引用 tokens.css
    ============================================================ */
 
@@ -80,8 +80,8 @@ button {
 }
 
 .statusbar__time {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.2px;
   font-variant-numeric: tabular-nums;
 }
@@ -125,9 +125,9 @@ button {
   grid-column: 2;
   grid-row: 1;
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.2px;
   color: var(--color-ink-1);
 }
 
@@ -188,7 +188,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  margin: var(--space-2) var(--space-5) 2px;
+  margin: var(--space-2) var(--space-5) 0;
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -201,8 +201,8 @@ button {
 
 .hero__title {
   margin: 0;
-  font-size: var(--font-h3);
-  font-weight: 600;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
   line-height: 1.4;
   letter-spacing: 0.1px;
   color: var(--color-ink-1);
@@ -255,76 +255,6 @@ button {
   fill: var(--color-opt-none);
 }
 
-/* ---------- 标签筛选（吸顶下划线 Tab） ---------- */
-
-.tagbar {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  display: flex;
-  gap: 20px;
-  height: 44px;
-  overflow-x: auto;
-  padding: 0 var(--space-5);
-  background: var(--color-bg-page);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tagbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.tag-tab {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-ink-3);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.1px;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.tag-tab::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 0;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--color-primary);
-  opacity: 0;
-  transform: translateX(-50%);
-  transition:
-    width var(--motion-fast) var(--ease-out),
-    opacity var(--motion-fast) var(--ease-out);
-}
-
-.tag-tab[aria-selected="true"] {
-  color: var(--color-ink-1);
-  font-weight: 600;
-}
-
-.tag-tab[aria-selected="true"]::after {
-  width: 18px;
-  opacity: 1;
-}
-
-.tag-tab:focus-visible,
 .tab:focus-visible,
 .capsule__btn:focus-visible,
 .btn:focus-visible,
@@ -333,18 +263,13 @@ button {
   outline-offset: 2px;
 }
 
-.tag-tab:focus-visible {
-  outline-offset: -4px;
-  border-radius: var(--radius-xs);
-}
-
 /* ---------- Feed 流 ---------- */
 
 .feed {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-5) 0;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5) 0;
 }
 
 .feed.is-hidden {
@@ -356,7 +281,7 @@ button {
 .card {
   display: block;
   width: 100%;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-bg-card);
   text-align: left;
@@ -388,8 +313,8 @@ button {
   height: 32px;
   border-radius: 50%;
   color: var(--color-ink-inverse);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--font-sub);
+  font-weight: var(--font-weight-bold);
   line-height: 1;
 }
 
@@ -410,55 +335,12 @@ button {
 
 .card__name {
   overflow: hidden;
-  font-size: var(--font-body-sm);
-  font-weight: 600;
+  font-size: var(--font-sub);
+  font-weight: var(--font-weight-bold);
   line-height: 1.35;
   color: var(--color-ink-1);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.flag {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgba(31, 37, 33, 0.1);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-}
-
-.flag--cn {
-  background-color: #DE2910;
-  background-image: linear-gradient(#FFD75A, #FFD75A);
-  background-size: 4px 4px;
-  background-position: 22% 28%;
-}
-
-.flag--jp {
-  background-color: #FFFFFF;
-  background-image: linear-gradient(#D93A3A, #D93A3A);
-  background-size: 6px 6px;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.flag--fr {
-  background-image: linear-gradient(90deg, #2E5BB5 0 33.4%, #FFFFFF 33.4% 66.6%, #E5484D 66.6%);
-}
-
-.flag--sg {
-  background-image:
-    radial-gradient(circle at 30% 26%, #FFFFFF 0 15%, transparent 16%),
-    linear-gradient(180deg, #E5484D 0 50%, #FFFFFF 50%);
-}
-
-.flag--us {
-  background-image:
-    linear-gradient(90deg, #2E4A8F 0 46%, transparent 46%),
-    linear-gradient(180deg, #D93A3A 0 25%, #FFFFFF 25% 50%, #D93A3A 50% 75%, #FFFFFF 75%);
-  background-repeat: no-repeat;
 }
 
 .card__time {
@@ -477,7 +359,7 @@ button {
   padding: 0 10px;
   border-radius: var(--radius-pill);
   font-size: var(--font-caption);
-  font-weight: 500;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   white-space: nowrap;
 }
@@ -495,7 +377,7 @@ button {
 /* 内容井 */
 
 .card__well {
-  margin-top: 10px;
+  margin-top: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-bg-sunken);
@@ -505,8 +387,8 @@ button {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-size: var(--font-h2);
-  font-weight: 600;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: 0.1px;
   color: var(--color-ink-1);
@@ -515,7 +397,7 @@ button {
 }
 
 .media {
-  margin-top: 10px;
+  margin-top: var(--space-4);
 }
 
 .media--single {
@@ -554,7 +436,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-top: 10px;
+  margin-top: var(--space-4);
 }
 
 .opt {
@@ -576,7 +458,7 @@ button {
   height: 26px;
   border-radius: var(--radius-sm);
   font-size: var(--font-caption);
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   letter-spacing: 0.2px;
 }
@@ -595,7 +477,7 @@ button {
   display: -webkit-box;
   overflow: hidden;
   font-size: var(--font-body);
-  font-weight: 500;
+  font-weight: var(--font-weight-regular);
   line-height: 1.5;
   color: var(--color-ink-1);
   -webkit-box-orient: vertical;
@@ -618,7 +500,7 @@ button {
 }
 
 .card__note strong {
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   white-space: nowrap;
 }
 
@@ -629,12 +511,12 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: 10px;
+  margin-top: var(--space-4);
 }
 
 .card__meta {
   font-size: var(--font-caption);
-  font-weight: 500;
+  font-weight: var(--font-weight-bold);
   color: var(--color-primary-deep);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -695,16 +577,16 @@ button {
 
 .empty__title {
   margin: 0;
-  font-size: var(--font-h3);
-  font-weight: 600;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
   color: var(--color-ink-1);
 }
 
 .empty__desc {
   margin: 4px 0 0;
-  font-size: var(--font-body-sm);
+  font-size: var(--font-sub);
   line-height: 1.6;
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 
 .btn {
@@ -716,7 +598,7 @@ button {
   border: 0;
   border-radius: var(--radius-pill);
   font-size: var(--font-body);
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--motion-fast) var(--ease-out);
@@ -759,8 +641,8 @@ button {
   border: 0;
   background: none;
   color: var(--color-ink-3);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-regular);
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
 }
@@ -785,7 +667,7 @@ button {
 
 .tab.is-active {
   color: var(--color-primary-deep);
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
 }
 
 .tab.is-active .tab__icon {
@@ -816,7 +698,7 @@ button {
 
 .tab--publish .tab__label {
   color: var(--color-ink-2);
-  font-weight: 500;
+  font-weight: var(--font-weight-regular);
 }
 
 .tab--publish:active .tab__icon {
@@ -836,7 +718,7 @@ button {
   border-radius: var(--radius-md);
   background: var(--color-ink-1);
   color: var(--color-ink-inverse);
-  font-size: var(--font-body-sm);
+  font-size: var(--font-sub);
   line-height: 1.5;
   text-align: center;
   opacity: 0;

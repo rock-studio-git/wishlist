@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F2F0EA">
   <title>愿望清单 · 广场</title>
+  <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
 </head>
@@ -79,22 +80,7 @@
           </svg>
         </section>
 
-        <!-- 标签筛选（吸顶下划线 Tab；仅 PRD 固定标签库） -->
-        <nav class="tagbar" id="tagbar" role="tablist" aria-label="按标签筛选卡片">
-          <button class="tag-tab" type="button" role="tab" aria-selected="true" data-tag="全部">全部</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="数码">数码</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="穿搭">穿搭</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="美食">美食</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="生活">生活</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="职场">职场</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="恋爱">恋爱</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="学习">学习</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="游戏">游戏</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="旅行">旅行</button>
-          <button class="tag-tab" type="button" role="tab" aria-selected="false" data-tag="家居">家居</button>
-        </nav>
-
-        <!-- Feed 流（PRD 2.2-B：时间线倒序 + 标签筛选；进入即渲染，不做骨架屏 / 进度条） -->
+        <!-- Feed 流（PRD 2.2-B v1.1：时间线倒序；无标签筛选栏 / 无骨架屏，进入即渲染） -->
         <section class="feed" id="feed" aria-label="话题卡片流">
 
           <!-- 1 · 纯文 · 进行中 -->
@@ -104,7 +90,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">阿栗</span>
-                  <i class="flag flag--cn" role="img" aria-label="中国"></i>
                 </div>
                 <span class="card__time">12 分钟前</span>
               </div>
@@ -130,7 +115,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">反向旅行家</span>
-                  <i class="flag flag--fr" role="img" aria-label="法国"></i>
                 </div>
                 <span class="card__time">28 分钟前</span>
               </div>
@@ -159,7 +143,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">凌晨三点</span>
-                  <i class="flag flag--us" role="img" aria-label="美国"></i>
                 </div>
                 <span class="card__time">2 小时前</span>
               </div>
@@ -186,7 +169,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">Momo</span>
-                  <i class="flag flag--jp" role="img" aria-label="日本"></i>
                 </div>
                 <span class="card__time">3 小时前</span>
               </div>
@@ -217,7 +199,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">小满</span>
-                  <i class="flag flag--cn" role="img" aria-label="中国"></i>
                 </div>
                 <span class="card__time">5 小时前</span>
               </div>
@@ -243,7 +224,6 @@
               <div class="card__who">
                 <div class="card__line">
                   <span class="card__name">Kai</span>
-                  <i class="flag flag--sg" role="img" aria-label="新加坡"></i>
                 </div>
                 <span class="card__time">昨天 21:14</span>
               </div>
@@ -267,7 +247,7 @@
         <!-- 到底提示 -->
         <div class="feed-end" id="feedEnd" hidden>到底啦，没有更多纠结了</div>
 
-        <!-- 空状态（筛选无结果时显示） -->
+        <!-- 空状态（广场无卡片时显示） -->
         <section class="empty" id="empty" aria-live="polite">
           <svg class="empty__art" viewBox="0 0 120 120" fill="none" aria-hidden="true">
             <rect x="22" y="18" width="76" height="86" rx="14" fill="var(--color-bg-card)" stroke="var(--color-border-strong)" stroke-width="1.5" stroke-dasharray="5 5"/>
@@ -282,8 +262,8 @@
             <circle cx="100" cy="26" r="4" fill="var(--color-gold-soft)"/>
             <circle cx="18" cy="92" r="3" fill="var(--color-primary-soft)"/>
           </svg>
-          <h3 class="empty__title" id="emptyTitle">这个标签下还很安静</h3>
-          <p class="empty__desc">换个标签看看，或者先抛个纠结？</p>
+          <h3 class="empty__title" id="emptyTitle">这里还很安静</h3>
+          <p class="empty__desc">先抛个纠结，让路过的人帮你选？</p>
           <button class="btn btn--soft" type="button" data-toast="发布页随后产出，先确认首页视觉吧">去发布一个</button>
         </section>
 
