@@ -1307,3 +1307,9 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- v3.2：选项 B 留空占位（PRD 2.2-A #3 降级口径） ---------- */
+
+.opt__text--empty {
+  color: var(--color-ink-3);
+}

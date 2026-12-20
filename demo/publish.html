@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2F0EA">
+  <title>愿望清单 · 发布卡片</title>
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/pages.css">
+</head>
+<body>
+  <div class="device">
+    <div class="screen screen--publish">
+
+      <!-- 模拟状态栏（桌面画框展示；移动端隐藏） -->
+      <div class="statusbar" aria-hidden="true">
+        <span class="statusbar__island"></span>
+        <span class="statusbar__time">9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="1"/>
+            <rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/>
+            <rect x="9.2" y="3" width="3" height="9" rx="1"/>
+            <rect x="13.8" y="0" width="3" height="12" rx="1"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M1.6 4.1a9.2 9.2 0 0 1 12.8 0"/>
+            <path d="M4.1 6.8a5.7 5.7 0 0 1 7.8 0"/>
+            <circle cx="8" cy="9.9" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+            <rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".4"/>
+            <rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8" fill="currentColor"/>
+            <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- 模拟原生导航栏：返回 + 标题 + 微信胶囊 -->
+      <header class="navbar navbar--sub">
+        <button class="back" type="button" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m14.5 5-7 7 7 7"/>
+          </svg>
+        </button>
+        <h1 class="navbar__title" id="navTitle">发布卡片</h1>
+        <div class="capsule" aria-label="小程序胶囊按钮（外观模拟）">
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="更多">
+            <svg width="20" height="8" viewBox="0 0 20 8" fill="currentColor" aria-hidden="true">
+              <circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="16" cy="4" r="1.7"/>
+            </svg>
+          </button>
+          <span class="capsule__split"></span>
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- P3 发布 / 编辑卡片（02 12.9） -->
+      <main class="page publish-page">
+        <form class="form-stack" id="publishForm" novalidate>
+          <section class="form-card">
+            <div class="field">
+              <div class="field__label-row">
+                <label class="field__label" for="optA">选项 A<span class="field__flag field__flag--required">必填</span></label>
+              </div>
+              <div class="field__area-wrap">
+                <textarea class="field__input" id="optA" rows="2" maxlength="40" placeholder="比如：先买降噪耳机" aria-describedby="optAError"></textarea>
+              </div>
+              <p class="field__error" id="optAError" hidden>选项 A 为必填</p>
+            </div>
+
+            <div class="field">
+              <div class="field__label-row">
+                <label class="field__label" for="optB">选项 B<span class="field__flag">可留空</span></label>
+                <button class="link-btn field__ai" type="button" id="aiBtn">AI 生成</button>
+              </div>
+              <div class="field__area-wrap">
+                <textarea class="field__input" id="optB" rows="2" maxlength="40" placeholder="留空让评论者填，或点「AI 生成」"></textarea>
+              </div>
+              <p class="field__hint" id="optBHint">AI 会补一个备选，你可以直接改。</p>
+            </div>
+          </section>
+
+          <section class="form-card">
+            <div class="field">
+              <div class="field__label-row">
+                <label class="field__label" for="titleInput">标题 / 背景一句话<span class="field__flag">选填</span></label>
+              </div>
+              <div class="field__area-wrap">
+                <textarea class="field__input" id="titleInput" rows="2" maxlength="60" placeholder="补充预算、场景或顾虑，帮路过的人看懂"></textarea>
+                <span class="field__counter" id="titleCount">0/60</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__label-row">
+                <span class="field__label">标签<span class="field__flag">选填</span></span>
+                <span class="field__count" id="tagCount">0/3</span>
+              </div>
+              <div class="chips" id="chips" role="group" aria-label="选择标签（最多 3 个）"></div>
+            </div>
+
+            <div class="field">
+              <div class="field__label-row">
+                <span class="field__label">图片<span class="field__flag">选填</span></span>
+                <span class="field__count" id="imgCount">0/9</span>
+              </div>
+              <div class="upload-grid" id="uploadGrid"></div>
+              <p class="field__hint">仅支持图片，最多 9 张；Demo 以示例插画代替真实上传。</p>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- 底部固定操作条：整页唯一主按钮 -->
+      <footer class="publish-bar">
+        <button class="btn btn--primary" id="publishBtn" type="button">发布卡片</button>
+      </footer>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="publish.js"></script>
+</body>
+</html>

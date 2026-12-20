@@ -264,13 +264,13 @@
           </svg>
           <h3 class="empty__title" id="emptyTitle">这里还很安静</h3>
           <p class="empty__desc">先抛个纠结，让路过的人帮你选？</p>
-          <button class="btn btn--soft" type="button" data-toast="发布页随后产出，先确认首页视觉吧">去发布一个</button>
+          <button class="btn btn--soft" type="button" id="emptyPublish">去发布一个</button>
         </section>
 
       </main>
 
       <!-- 广场悬浮发布按钮（FAB，v3.1 Q-01：仅广场页出现；进入发布页 P3） -->
-      <button class="fab" type="button" aria-label="发布卡片" data-toast="发布页随后产出，先确认详情页视觉吧">
+      <button class="fab" type="button" id="fabPublish" aria-label="发布卡片">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14"/>
         </svg>
@@ -278,7 +278,7 @@
 
       <!-- 底部 TabBar（v3.1：广场 / 我的 两 Tab；白底 + 深绿圆形选中图标） -->
       <nav class="tabbar" aria-label="主导航">
-        <button class="tab is-active" type="button" aria-current="page" data-toast="已经是广场首页啦">
+        <button class="tab is-active" type="button" aria-current="page" data-nav="plaza">
           <span class="tab__icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8.2"/>
@@ -287,7 +287,7 @@
           </span>
           <span class="tab__label">广场</span>
         </button>
-        <button class="tab" type="button" data-toast="个人主页随后产出，先确认详情页视觉吧">
+        <button class="tab" type="button" data-nav="me">
           <span class="tab__icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8.2" r="3.4"/>
@@ -304,6 +304,7 @@
     </div>
   </div>
 
+  <script src="store.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

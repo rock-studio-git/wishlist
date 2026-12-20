@@ -1,0 +1,754 @@
+/* ============================================================
+   愿望清单 · 其余模块页面样式（v3.2）
+   依据：docs/02-设计规范文档.md v3.2（12.8–12.13）
+   覆盖：P0 领取 / P3 发布编辑 / P4 我的 / P5 他人主页 / P2 主人态 + Dialog
+   所有颜色 / 字号 / 间距 / 圆角 / 动效均引用 tokens.css
+   ============================================================ */
+
+/* ---------- 危险主按钮（仅 Dialog 删除类确认，02 6.2） ---------- */
+
+.btn--danger {
+  background: var(--color-error);
+  color: var(--color-ink-inverse);
+}
+
+.btn--danger:active:not(:disabled) {
+  opacity: 0.85;
+  transform: scale(0.97);
+}
+
+/* ---------- Dialog 确认弹窗（02 6.10 / 12.12） ---------- */
+
+.dialog {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-mask);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+}
+
+.dialog__mask {
+  position: absolute;
+  inset: 0;
+  background: var(--color-mask);
+}
+
+.dialog__panel {
+  position: relative;
+  width: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-pop);
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink-1);
+}
+
+.dialog__desc {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-ink-2);
+}
+
+.dialog__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.dialog__actions .btn {
+  width: 100%;
+  padding: 0 var(--space-4);
+}
+
+/* ---------- P0 领取测试账号（12.8） ---------- */
+
+.screen--claim .toast {
+  bottom: 32px;
+}
+
+.claim-page {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.claim-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  text-align: center;
+}
+
+.claim-art {
+  width: 112px;
+  height: 120px;
+  margin-bottom: var(--space-6);
+}
+
+.claim-title {
+  margin: 0;
+  font-size: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink-1);
+}
+
+.claim-sub {
+  max-width: 280px;
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-ink-2);
+}
+
+.claim-actions {
+  flex: none;
+  width: 100%;
+}
+
+.claim-actions .btn {
+  width: 100%;
+}
+
+.claim-note {
+  margin: var(--space-4) 0 0;
+  font-size: var(--font-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+  text-align: center;
+}
+
+/* ---------- P3 发布 / 编辑卡片（12.9） ---------- */
+
+.screen--publish .toast {
+  bottom: 92px;
+}
+
+.publish-page {
+  padding: var(--space-2) var(--space-5) 24px;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form-card {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+}
+
+.field + .field {
+  margin-top: 20px;
+}
+
+.field__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 24px;
+  margin-bottom: var(--space-3);
+}
+
+.field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  color: var(--color-ink-1);
+}
+
+.field__label-row .field__label {
+  margin-bottom: 0;
+}
+
+.field__flag {
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ink-3);
+}
+
+.field__ai {
+  margin: -10px 0;
+  padding: 0 4px;
+  min-height: 44px;
+  font-size: var(--font-sub);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+.field__flag--required {
+  color: var(--color-error);
+}
+
+.field__count {
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.field__area-wrap {
+  position: relative;
+}
+
+.field__input {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  font-family: inherit;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-ink-1);
+  resize: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.field__input::placeholder {
+  color: var(--color-ink-3);
+}
+
+.field__input:focus {
+  background: var(--color-bg-card);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.field__input.is-error,
+.field__input.is-error:focus {
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.field__area-wrap .field__input {
+  padding-bottom: 24px;
+}
+
+.field__counter {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.field__hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+
+.field__error {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-caption);
+  line-height: 1.5;
+  color: var(--color-error);
+}
+
+/* Chip 标签（02 6.8） */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-sunken);
+  color: var(--color-ink-2);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-weight: var(--font-weight-bold);
+}
+
+.chip:disabled {
+  color: var(--color-ink-4);
+  cursor: default;
+}
+
+/* 图片上传网格（12.9） */
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.upload-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+}
+
+.upload-cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-cell__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-mask);
+  color: var(--color-ink-inverse);
+  font-size: 15px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.upload-cell__remove::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.upload-cell__remove svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.upload-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  border: 1px dashed var(--color-border-strong);
+  background: var(--color-bg-sunken);
+  color: var(--color-ink-3);
+  font-family: inherit;
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.upload-add svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.publish-bar {
+  position: relative;
+  z-index: var(--z-sticky);
+  flex: none;
+  padding: 12px var(--space-5) calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+}
+
+.publish-bar .btn {
+  width: 100%;
+}
+
+/* ---------- P4 我的 / P5 他人主页（12.10 / 12.11） ---------- */
+
+.screen--user .toast {
+  bottom: 32px;
+}
+
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-2) var(--space-5) 28px;
+}
+
+.panel {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+}
+
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.panel__title {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink-1);
+}
+
+.panel__hint {
+  flex: none;
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
+
+.panel__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+
+.profile-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--font-display);
+}
+
+.profile-name {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink-1);
+}
+
+.profile-caption {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
+
+.profile-divider {
+  height: 1px;
+  margin: var(--space-5) 0 var(--space-4);
+  background: var(--color-border);
+}
+
+.box-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.box-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.box-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.box-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.box-row__title {
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.4;
+  color: var(--color-ink-1);
+}
+
+.box-row__sub {
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
+
+.box-row__count {
+  flex: none;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-primary-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.box-row__count--zero {
+  color: var(--color-ink-3);
+}
+
+.medal-placeholder {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* 列表项（我的发帖 / TA 的卡片） */
+
+.mini-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mini-item:first-child {
+  padding-top: 0;
+}
+
+.mini-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.mini-item:active {
+  opacity: 0.7;
+}
+
+.mini-item__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mini-item__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+  color: var(--color-ink-1);
+}
+
+.mini-item__title--empty {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ink-3);
+}
+
+.mini-item__meta {
+  font-size: var(--font-caption);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-item .badge {
+  margin-left: 0;
+}
+
+.mini-item__arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-ink-4);
+}
+
+.mini-empty {
+  padding: var(--space-3) 0 var(--space-1);
+  text-align: center;
+}
+
+.mini-empty__text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+/* ---------- P2 主人态（12.12） ---------- */
+
+.card__author {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card__author .card__who {
+  flex: 1;
+}
+
+.card__author:active {
+  opacity: 0.72;
+}
+
+.card__author:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.vote-opt__text--empty {
+  color: var(--color-ink-3);
+}
+
+.owner-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.owner-actions .btn--soft {
+  flex: 1;
+}
+
+.owner-delete {
+  flex: none;
+  color: var(--color-error);
+  font-size: var(--font-body);
+  margin: -10px 0 -10px 0;
+}
+
+.owner-delete:active {
+  background: var(--color-bg-sunken);
+}
+
+.owner-actions--ended {
+  justify-content: flex-start;
+}
+
+.comment__ops {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.comment__ops .link-btn {
+  margin: 0;
+  padding: 0 6px;
+  min-height: 44px;
+}
+
+.comment__ops .comment__adopt {
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+.comment__ops .comment__delete {
+  font-size: var(--font-sub);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-ink-3);
+}
+
+.comment__ops .comment__delete:active {
+  background: var(--color-bg-sunken);
+}
+
+.comment--adopted .comment__ops .comment__adopt {
+  color: var(--color-primary-deep);
+}
+
+/* ---------- 窄屏画框内的细节修正 ---------- */
+
+@media (max-width: 360px) {
+  .owner-actions {
+    gap: var(--space-3);
+  }
+
+  .mini-item .badge {
+    display: none;
+  }
+}

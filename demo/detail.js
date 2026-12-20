@@ -5,100 +5,78 @@
   var $$ = function (sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); };
 
   /* ============================================================
-     P2 卡片详情（v3.1 初版：客人态 未投票 / 已投票 + 已结束只读）
-     数据与 P1 广场 6 张样本卡一致：参与数 = vote_a + vote_b + vote_none；
-     评论数 = 评论列表条数（已撤回的占位不计）。
+     P2 卡片详情（v3.2）
+     - 客人态：未投票 / 已投票 + 已结束只读
+     - 主人态：实时票数 + 采纳评论 / 删除评论 / 编辑卡片 / 删除卡片（Dialog 二次确认）
+     数据：他人卡片来自 cards.js（6 张样本卡）；自己的卡片来自 store.js（我的卡片）
      ============================================================ */
 
-  var CARDS = {
-    '1': {
-      author: '阿栗', initial: '阿', color: 1, time: '12 分钟前', status: 'ongoing',
-      title: '毕业第一份工作：去大厂卷，还是去小公司做全栈？',
-      options: { a: '去大厂，平台和履历更稳', b: '去小公司，什么都能上手' },
-      images: [],
-      tags: ['职场', '学习'],
-      votes: { a: 71, b: 45, none: 12 },
-      comments: [
-        { name: '丁一', initial: '丁', color: 5, vote: 'a', text: '大厂前三年累，但履历和做事方法能带走。', time: '1 分钟前' },
-        { name: '小满', initial: '小', color: 3, vote: 'b', text: '小公司能独立负责一块，成长更快，看你想练什么。', time: '4 分钟前' },
-        { name: '老周', initial: '老', color: 8, vote: 'none', text: '先看两边给的钱差多少，差得多就别纠结了。', time: '9 分钟前' },
-        { name: '夏夏', initial: '夏', color: 7, vote: 'a', text: '我选大厂，先去把视野打开，不喜欢再跳。', time: '11 分钟前' }
-      ]
+  var CARDS = window.WISHLIST_CARDS || {};
+  var store = window.WishlistStore || null;
+  var account = store ? store.getAccount() : null;
+
+  var params = new URLSearchParams(window.location.search);
+  var cardId = params.get('id');
+
+  var myCard = store && cardId ? store.getCard(cardId) : null;
+  var isOwner = !!myCard;
+
+  var rawCard = myCard || CARDS[cardId] || CARDS['1'];
+
+  var card = {
+    id: rawCard.id || cardId || '1',
+    status: rawCard.status || 'ongoing',
+    time: rawCard.time || '',
+    title: rawCard.title || '',
+    options: {
+      a: rawCard.options ? rawCard.options.a : rawCard.a,
+      b: rawCard.options ? rawCard.options.b : rawCard.b
     },
-    '2': {
-      author: '反向旅行家', initial: '反', color: 4, time: '28 分钟前', status: 'ongoing',
-      title: '预算 800：先买降噪耳机，还是攒着请假去海边？',
-      options: { a: '买头戴降噪耳机', b: '攒着请假去看海' },
-      images: [{ src: 'assets/cover-headphones.svg', alt: '耳机与海边假期的插画' }],
-      tags: ['数码', '旅行'],
-      votes: { a: 52, b: 37, none: 7 },
-      comments: [
-        { name: 'Kai', initial: 'K', color: 2, vote: 'b', text: '耳机天天用，但看海是回忆，我选海。', time: '3 分钟前' },
-        { name: '阿栗', initial: '阿', color: 1, vote: 'a', text: '通勤 40 分钟，降噪真的能救命。', time: '9 分钟前' },
-        { name: 'Momo', initial: 'M', color: 6, vote: 'b', text: '请假去海边，回来还能再攒钱买耳机。', time: '18 分钟前' }
-      ]
-    },
-    '3': {
-      author: '凌晨三点', initial: '凌', color: 7, time: '2 小时前', status: 'ended',
-      title: '周末两天：去露营看日出，还是宅家补觉？',
-      options: { a: '去露营看日出', b: '宅家补觉点外卖' },
-      images: [],
-      tags: ['旅行', '生活'],
-      votes: { a: 27, b: 31, none: 6 },
-      comments: [
-        { name: '橘子汽水', initial: '橘', color: 5, vote: 'b', text: '连续加班两周了，先补觉。露营可以下个周末。', time: '1 小时前', adopted: true },
-        { name: '老周', initial: '老', color: 8, vote: 'a', text: '去露营，看日出比补觉更解压。', time: '1 小时前' },
-        { name: '小满', initial: '小', color: 3, vote: 'b', text: '宅家点个热汤面，睡到自然醒最幸福。', time: '2 小时前' }
-      ]
-    },
-    '4': {
-      author: 'Momo', initial: 'M', color: 6, time: '3 小时前', status: 'ongoing',
-      title: '租房：离公司近的老破小，还是远一点的新小区？',
-      options: { a: '老破小，通勤 10 分钟', b: '新小区，通勤 50 分钟' },
-      images: [
-        { src: 'assets/room-1.svg', alt: '老小区窗边的绿植' },
-        { src: 'assets/room-2.svg', alt: '傍晚的新小区' },
-        { src: 'assets/room-3.svg', alt: '沙发与落地灯' }
-      ],
-      tags: ['生活', '职场'],
-      votes: { a: 49, b: 34, none: 4 },
-      comments: [
-        { name: 'Kai', initial: 'K', color: 2, vote: 'a', text: '通勤 10 分钟，每天多睡半小时，值不值你自己算。', time: '13 分钟前' },
-        { name: '丁一', initial: '丁', color: 5, vote: 'b', text: '新小区安静，住得舒服，通勤就当听播客。', time: '40 分钟前' },
-        { name: '阿栗', initial: '阿', color: 1, vote: 'a', text: '老破小先确认水压和隔音，没问题就选近的。', time: '1 小时前' }
-      ]
-    },
-    '5': {
-      author: '小满', initial: '小', color: 3, time: '5 小时前', status: 'ongoing',
-      title: '第一次见家长：下厨做一桌，还是直接订餐厅？',
-      options: { a: '自己下厨，显得有诚意', b: '订家好餐厅，大家都轻松' },
-      images: [],
-      tags: ['恋爱', '美食'],
-      votes: { a: 29, b: 19, none: 4 },
-      comments: [
-        { name: '凌晨三点', initial: '凌', color: 7, vote: 'a', text: '在家做一道拿手菜，再配两个熟菜，诚意拉满。', time: '20 分钟前' },
-        { name: '反向旅行家', initial: '反', color: 4, vote: 'b', text: '第一次见面去餐厅不容易翻车，聊天也自在。', time: '1 小时前' },
-        { name: 'Momo', initial: 'M', color: 6, vote: 'a', text: '提前问清对方忌口，下厨很加分。', time: '2 小时前' }
-      ]
-    },
-    '6': {
-      author: 'Kai', initial: 'K', color: 2, time: '昨天 21:14', status: 'ongoing',
-      title: '夏天通勤：买电动车，还是办地铁月卡？',
-      options: { a: '买电动车，说走就走', b: '地铁月卡，风雨无阻' },
-      images: [],
-      tags: ['职场', '生活'],
-      votes: { a: 22, b: 15, none: 4 },
-      comments: [
-        { name: '小满', initial: '小', color: 3, vote: 'a', text: '电动车夏天真的很爽，注意充电和防晒。', time: '1 小时前' },
-        { name: '丁一', initial: '丁', color: 5, vote: 'b', text: '先算一下雨天你会不会打车，再决定。', time: '2 小时前' }
-      ]
-    }
+    images: rawCard.images || [],
+    tags: rawCard.tags || []
   };
 
-  /* ---------- 2. 工具 ---------- */
+  var votes = {
+    a: rawCard.votes ? rawCard.votes.a : 0,
+    b: rawCard.votes ? rawCard.votes.b : 0,
+    none: rawCard.votes ? rawCard.votes.none : 0
+  };
+
+  var comments = (rawCard.comments || []).map(function (c, index) {
+    return {
+      id: c.id || (card.id + '-c' + (index + 1)),
+      name: c.name,
+      initial: c.initial,
+      color: c.color,
+      vote: c.vote,
+      text: c.text,
+      time: c.time,
+      adopted: !!c.adopted,
+      mine: false,
+      withdrawn: false
+    };
+  });
+
+  var finalChoice = rawCard.finalChoice || null;
+
+  var author = isOwner && account
+    ? { name: account.name, initial: account.initial, color: account.color }
+    : { name: rawCard.author || '匿名', initial: rawCard.initial || '匿', color: rawCard.color || 1 };
+
+  var state = { selected: null, voted: null, myComment: null };
+
+  function totalVotes() {
+    return votes.a + votes.b + votes.none;
+  }
+
+  function commentTotal() {
+    return comments.filter(function (c) { return !c.withdrawn; }).length;
+  }
+
+  /* ---------- 工具 ---------- */
 
   function esc(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
@@ -113,36 +91,41 @@
     return '都不选';
   }
 
-  /* ---------- 3. 取数与本地状态 ---------- */
+  function optionText(key) {
+    if (key === 'none') return '都不选';
+    return card.options[key] || '等评论者补充';
+  }
 
-  var params = new URLSearchParams(window.location.search);
-  var cardId = params.get('id');
-  var card = CARDS[cardId] || CARDS['1'];
-
-  var votes = { a: card.votes.a, b: card.votes.b, none: card.votes.none };
-  var comments = card.comments.map(function (c) {
+  function finalChoiceOf(comment) {
     return {
-      name: c.name, initial: c.initial, color: c.color, vote: c.vote, text: c.text,
-      time: c.time, adopted: !!c.adopted, mine: false, withdrawn: false
+      vote: comment.vote,
+      text: comment.vote === 'none' ? '都不选' : comment.vote.toUpperCase() + ' ' + optionText(comment.vote)
     };
-  });
-  var state = { selected: null, voted: null, myComment: null };
-
-  function totalVotes() {
-    return votes.a + votes.b + votes.none;
   }
 
-  function commentTotal() {
-    return comments.filter(function (c) { return !c.withdrawn; }).length;
+  function currentFinalChoice() {
+    if (finalChoice) return finalChoice;
+    var adopted = null;
+    comments.forEach(function (c) { if (c.adopted) adopted = c; });
+    return adopted ? finalChoiceOf(adopted) : null;
   }
 
-  /* ---------- 4. 渲染 ---------- */
+  function plainComments() {
+    return comments.map(function (c) {
+      return {
+        id: c.id, name: c.name, initial: c.initial, color: c.color, vote: c.vote,
+        text: c.text, time: c.time, adopted: !!c.adopted
+      };
+    });
+  }
+
+  /* ---------- 渲染片段 ---------- */
 
   function optionDefs() {
     return [
-      { key: 'a', label: card.options.a, aside: '' },
-      { key: 'b', label: card.options.b, aside: '' },
-      { key: 'none', label: '都不选', aside: '（维持现状）' }
+      { key: 'a', label: optionText('a'), aside: '', empty: !card.options.a },
+      { key: 'b', label: optionText('b'), aside: '', empty: !card.options.b },
+      { key: 'none', label: '都不选', aside: '（维持现状）', empty: false }
     ];
   }
 
@@ -152,7 +135,7 @@
         '<button class="vote-opt vote-opt--' + opt.key + '" type="button" data-vote="' + opt.key + '" aria-pressed="false">' +
           '<span class="vote-opt__dot" aria-hidden="true"></span>' +
           '<span class="vote-opt__main">' +
-            '<span class="vote-opt__text">' + esc(opt.label) +
+            '<span class="vote-opt__text' + (opt.empty ? ' vote-opt__text--empty' : '') + '">' + esc(opt.label) +
               (opt.aside ? '<span class="vote-opt__aside">' + opt.aside + '</span>' : '') +
             '</span>' +
             '<span class="vote-opt__bar" aria-hidden="true"><i></i></span>' +
@@ -199,12 +182,20 @@
       '</div>';
   }
 
+  function renderOwnerActions() {
+    var ended = card.status === 'ended';
+    return '' +
+      '<div class="owner-actions' + (ended ? ' owner-actions--ended' : '') + '">' +
+        (ended ? '' : '<button class="btn btn--soft" type="button" id="editCardBtn">编辑卡片</button>') +
+        '<button class="link-btn owner-delete" type="button" id="deleteCardBtn">删除卡片</button>' +
+      '</div>';
+  }
+
   function renderAdoptNote() {
     if (card.status !== 'ended') return '';
-    var adopted = null;
-    comments.forEach(function (c) { if (c.adopted) adopted = c; });
-    if (!adopted) return '';
-    var finalText = adopted.vote === 'none' ? '都不选' : adopted.vote.toUpperCase() + ' ' + card.options[adopted.vote];
+    var final = currentFinalChoice();
+    if (!final) return '';
+    var finalText = final.vote === 'none' ? '都不选' : final.text;
     return '<div class="adopt-note"><strong>已采纳</strong><span>· 最终选择：' + esc(finalText) + '</span></div>';
   }
 
@@ -215,6 +206,15 @@
     var withdrawBtn = (c.mine && card.status === 'ongoing' && !c.adopted && !c.withdrawn)
       ? '<button class="link-btn" type="button" data-withdraw aria-label="撤回我的评论">撤回</button>'
       : '';
+    var ops = '';
+    if (isOwner && !c.withdrawn) {
+      ops = '<span class="comment__ops">' +
+        (card.status === 'ongoing' && !c.adopted
+          ? '<button class="link-btn comment__adopt" type="button" data-adopt="' + esc(c.id) + '" aria-label="采纳' + esc(c.name) + '的评论">采纳</button>'
+          : '') +
+        '<button class="link-btn comment__delete" type="button" data-delete-comment="' + esc(c.id) + '" aria-label="删除' + esc(c.name) + '的评论">删除</button>' +
+        '</span>';
+    }
     var textHtml = c.withdrawn ? '该评论已撤回' : esc(c.text);
 
     return '' +
@@ -230,48 +230,64 @@
           '</div>' +
           adoptedBadge +
           withdrawBtn +
+          ops +
         '</header>' +
         '<p class="comment__text">' + textHtml + '</p>' +
       '</article>';
   }
 
   function renderCommentsHTML() {
-    if (!comments.some(function (c) { return !c.withdrawn; })) {
+    var active = comments.filter(function (c) { return !c.withdrawn; });
+    if (!active.length) {
+      if (isOwner) {
+        return '<p class="comments__empty">' + (card.status === 'ended' ? '还没有评论' : '还没人支招，等路过的人来投一票') + '</p>';
+      }
       return '<p class="comments__empty">还没人支招，来说两句？</p>';
     }
     return comments.map(renderComment).join('');
   }
 
+  function renderHead() {
+    var who =
+      '<span class="card__who">' +
+        '<span class="card__line"><span class="card__name">' + esc(author.name) + '</span></span>' +
+        '<span class="card__time">' + esc(card.time) + '</span>' +
+      '</span>';
+    var info = avatarHtml(author.initial, author.color, '') + who;
+    var head = isOwner
+      ? info
+      : '<button class="card__author" type="button" data-author aria-label="查看 ' + esc(author.name) + ' 的主页">' + info + '</button>';
+    var ended = card.status === 'ended';
+    return '' +
+      '<header class="card__head">' +
+        head +
+        '<span class="badge ' + (ended ? 'badge--ended' : 'badge--ongoing') + '">' + (ended ? '已结束' : '进行中') + '</span>' +
+      '</header>';
+  }
+
   function renderDetail() {
-    var isEnded = card.status === 'ended';
-    var total = totalVotes();
+    var ended = card.status === 'ended';
     var shareIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<circle cx="18" cy="5.5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="18.5" r="2.4"/>' +
       '<path d="m8.2 10.8 7.6-4.2M8.2 13.2l7.6 4.2"/></svg>';
 
     return '' +
       '<article class="detail-card">' +
-        '<header class="card__head">' +
-          avatarHtml(card.initial, card.color, '') +
-          '<div class="card__who">' +
-            '<div class="card__line"><span class="card__name">' + esc(card.author) + '</span></div>' +
-            '<span class="card__time">' + esc(card.time) + '</span>' +
-          '</div>' +
-          '<span class="badge ' + (isEnded ? 'badge--ended' : 'badge--ongoing') + '">' + (isEnded ? '已结束' : '进行中') + '</span>' +
-        '</header>' +
+        renderHead() +
         '<div class="card__well">' +
-          '<h2 class="card__title">' + esc(card.title) + '</h2>' +
+          (card.title ? '<h2 class="card__title">' + esc(card.title) + '</h2>' : '') +
           renderMedia() +
           renderTags() +
         '</div>' +
         '<section class="vote" id="vote" aria-label="投票区">' +
-          '<p class="vote__caption" id="voteCaption">' + (isEnded ? total + ' 人参与 · 投票已结束' : '已有 ' + total + ' 人参与') + '</p>' +
+          '<p class="vote__caption" id="voteCaption"></p>' +
           '<div class="vote__list" role="group" aria-label="三选一">' + renderOptions() + '</div>' +
-          (isEnded ? '' : renderForm()) +
+          (!isOwner && !ended ? renderForm() : '') +
           renderAdoptNote() +
+          (isOwner ? renderOwnerActions() : '') +
         '</section>' +
         '<footer class="detail-meta">' +
-          '<span class="card__meta" id="detailMeta">' + total + ' 人参与 · ' + commentTotal() + ' 条评论</span>' +
+          '<span class="card__meta" id="detailMeta">' + totalVotes() + ' 人参与 · ' + commentTotal() + ' 条评论</span>' +
           '<button class="link-btn" type="button" id="shareBtn" aria-label="分享卡片">' + shareIcon + '分享</button>' +
         '</footer>' +
       '</article>' +
@@ -281,25 +297,11 @@
       '</section>';
   }
 
-  /* ---------- 5. 挂载与交互 ---------- */
+  /* ---------- 挂载 ---------- */
 
   var root = $('#detailRoot');
   var toast = $('#toast');
   var toastTimer = null;
-
-  root.innerHTML = renderDetail();
-
-  var voteEl = $('#vote');
-  var voteCaption = $('#voteCaption');
-  var voteForm = $('#voteForm');
-  var reasonInput = $('#reasonInput');
-  var reasonCount = $('#reasonCount');
-  var submitBtn = $('#submitBtn');
-  var detailMeta = $('#detailMeta');
-  var commentList = $('#commentList');
-  var commentCountEl = $('#commentCount');
-  var shareBtn = $('#shareBtn');
-  var backBtn = $('#backBtn');
 
   function showToast(message) {
     if (!message || !toast) return;
@@ -312,15 +314,23 @@
   }
 
   function updateVoteUI(animate) {
-    var total = totalVotes();
-    var revealed = card.status === 'ended' || state.voted !== null;
+    var voteEl = root.querySelector('#vote');
+    var voteCaption = root.querySelector('#voteCaption');
+    var submitBtn = root.querySelector('#submitBtn');
+    var voteForm = root.querySelector('#voteForm');
+    if (!voteEl) return;
 
-    if (voteEl) {
-      voteEl.classList.toggle('is-revealed', revealed);
-      voteEl.classList.toggle('is-locked', revealed);
-    }
+    var total = totalVotes();
+    var ended = card.status === 'ended';
+    var revealed = isOwner || ended || state.voted !== null;
+
+    voteEl.classList.toggle('is-revealed', revealed);
+    voteEl.classList.toggle('is-locked', revealed);
+
     if (voteCaption) {
-      if (card.status === 'ended') {
+      if (isOwner) {
+        voteCaption.textContent = total + ' 人参与 · 主人视角';
+      } else if (ended) {
         voteCaption.textContent = total + ' 人参与 · 投票已结束';
       } else if (state.voted) {
         voteCaption.textContent = total + ' 人参与 · 票数已解锁';
@@ -336,7 +346,7 @@
 
       row.disabled = revealed;
       row.classList.toggle('is-selected', !revealed && state.selected === key);
-      row.classList.toggle('is-mine', revealed && state.voted === key);
+      row.classList.toggle('is-mine', revealed && !isOwner && state.voted === key);
       row.setAttribute('aria-pressed', String(!revealed && state.selected === key));
 
       var countEl = $('.vote-opt__count', row);
@@ -364,20 +374,31 @@
 
   function updateMeta() {
     var count = commentTotal();
+    var detailMeta = root.querySelector('#detailMeta');
+    var commentCountEl = root.querySelector('#commentCount');
     if (detailMeta) detailMeta.textContent = totalVotes() + ' 人参与 · ' + count + ' 条评论';
     if (commentCountEl) commentCountEl.textContent = '· ' + count;
   }
 
   function renderComments() {
+    var commentList = root.querySelector('#commentList');
     if (commentList) commentList.innerHTML = renderCommentsHTML();
   }
 
+  function renderAll() {
+    root.innerHTML = renderDetail();
+    updateVoteUI(false);
+  }
+
+  /* ---------- 客人态：投票 / 撤回 ---------- */
+
   function submitVote() {
-    if (card.status !== 'ongoing' || state.voted || !state.selected) return;
+    if (isOwner || card.status !== 'ongoing' || state.voted || !state.selected) return;
     var key = state.selected;
     votes[key] += 1;
     state.voted = key;
 
+    var reasonInput = root.querySelector('#reasonInput');
     var text = reasonInput ? reasonInput.value.trim() : '';
     if (text) {
       if (state.myComment) {
@@ -386,8 +407,9 @@
         state.myComment.time = '刚刚';
         state.myComment.withdrawn = false;
       } else {
+        var who = account || { name: '我', initial: '我', color: 1 };
         state.myComment = {
-          name: '我', initial: '我', color: 1, vote: key, text: text,
+          id: 'my', name: who.name, initial: who.initial, color: who.color, vote: key, text: text,
           time: '刚刚', adopted: false, mine: true, withdrawn: false
         };
         comments.unshift(state.myComment);
@@ -405,6 +427,8 @@
     if (state.voted) votes[state.voted] -= 1;
     state.voted = null;
     state.selected = null;
+    var reasonInput = root.querySelector('#reasonInput');
+    var reasonCount = root.querySelector('#reasonCount');
     if (reasonInput) reasonInput.value = '';
     if (reasonCount) reasonCount.textContent = '0/300';
     state.myComment.withdrawn = true;
@@ -415,41 +439,196 @@
     showToast('已撤回，可以重新选择');
   }
 
-  if (voteEl) {
-    voteEl.addEventListener('click', function (event) {
-      var row = event.target.closest ? event.target.closest('.vote-opt') : null;
-      if (!row || !voteEl.contains(row)) return;
-      if (card.status !== 'ongoing' || state.voted) return;
+  /* ---------- 主人态：采纳 / 删除评论 / 删除卡片 ---------- */
+
+  var dialog = $('#dialog');
+  var dialogTitle = $('#dialogTitle');
+  var dialogDesc = $('#dialogDesc');
+  var dialogConfirm = $('#dialogConfirm');
+  var dialogAction = null;
+  var lastFocus = null;
+
+  function openDialog(opts) {
+    if (!dialog) return;
+    dialogTitle.textContent = opts.title;
+    dialogDesc.textContent = opts.desc;
+    dialogConfirm.textContent = opts.confirmText;
+    dialogConfirm.classList.toggle('btn--danger', !!opts.danger);
+    dialogConfirm.classList.toggle('btn--primary', !opts.danger);
+    dialogAction = opts.onConfirm || null;
+    lastFocus = document.activeElement;
+    dialog.hidden = false;
+    dialogConfirm.focus();
+  }
+
+  function closeDialog() {
+    if (!dialog || dialog.hidden) return;
+    dialog.hidden = true;
+    dialogAction = null;
+    if (lastFocus && typeof lastFocus.focus === 'function' && document.contains(lastFocus)) {
+      lastFocus.focus();
+    }
+  }
+
+  function findComment(id) {
+    var found = null;
+    comments.forEach(function (c) { if (String(c.id) === String(id)) found = c; });
+    return found;
+  }
+
+  function doAdopt(id) {
+    var target = findComment(id);
+    if (!target || target.adopted || card.status !== 'ongoing' || !isOwner) return;
+    comments.forEach(function (c) { c.adopted = (c === target); });
+    card.status = 'ended';
+    finalChoice = finalChoiceOf(target);
+    comments.sort(function (a, b) { return (b.adopted ? 1 : 0) - (a.adopted ? 1 : 0); });
+    if (store) {
+      store.updateCard(card.id, { status: 'ended', comments: plainComments(), finalChoice: finalChoice });
+    }
+    renderAll();
+    showToast('已采纳，盲盒已送出');
+  }
+
+  function doDeleteComment(id) {
+    if (!isOwner) return;
+    var index = -1;
+    comments.forEach(function (c, i) { if (String(c.id) === String(id)) index = i; });
+    if (index < 0) return;
+    if (comments[index].adopted && !finalChoice) {
+      finalChoice = finalChoiceOf(comments[index]);
+    }
+    comments.splice(index, 1);
+    if (store) {
+      var patch = { comments: plainComments() };
+      if (finalChoice) patch.finalChoice = finalChoice;
+      store.updateCard(card.id, patch);
+    }
+    renderAll();
+    showToast('评论已删除');
+  }
+
+  function openAdoptDialog(id) {
+    openDialog({
+      title: '采纳这条评论？',
+      desc: '采纳后卡片将结束，并向对方送出 1 个盲盒。',
+      confirmText: '采纳',
+      danger: false,
+      onConfirm: function () { doAdopt(id); }
+    });
+  }
+
+  function openDeleteCommentDialog(id) {
+    openDialog({
+      title: '删除这条评论？',
+      desc: '删除后不可恢复；已采纳的评论被删除后不追回盲盒。',
+      confirmText: '删除',
+      danger: true,
+      onConfirm: function () { doDeleteComment(id); }
+    });
+  }
+
+  function openDeleteCardDialog() {
+    openDialog({
+      title: '删除这张卡片？',
+      desc: '删除后卡片不再出现在广场，评论与票数一并移除。',
+      confirmText: '删除',
+      danger: true,
+      onConfirm: function () {
+        if (store) store.deleteCard(card.id);
+        if (store) store.setFlash('卡片已删除');
+        window.location.href = 'index.html';
+      }
+    });
+  }
+
+  /* ---------- 事件（统一委托，主人态重渲染后依然生效） ---------- */
+
+  root.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+
+    var authorBtn = target.closest('[data-author]');
+    if (authorBtn) {
+      window.location.href = 'user.html?name=' + encodeURIComponent(author.name) +
+        '&initial=' + encodeURIComponent(author.initial) +
+        '&color=' + encodeURIComponent(author.color);
+      return;
+    }
+
+    if (target.closest('#shareBtn')) {
+      showToast('分享图随后产出（P8）');
+      return;
+    }
+
+    if (target.closest('#editCardBtn')) {
+      window.location.href = 'publish.html?id=' + encodeURIComponent(card.id);
+      return;
+    }
+
+    if (target.closest('#deleteCardBtn')) {
+      openDeleteCardDialog();
+      return;
+    }
+
+    var adoptBtn = target.closest('[data-adopt]');
+    if (adoptBtn) {
+      openAdoptDialog(adoptBtn.getAttribute('data-adopt'));
+      return;
+    }
+
+    var deleteCommentBtn = target.closest('[data-delete-comment]');
+    if (deleteCommentBtn) {
+      openDeleteCommentDialog(deleteCommentBtn.getAttribute('data-delete-comment'));
+      return;
+    }
+
+    if (target.closest('[data-withdraw]')) {
+      withdrawComment();
+      return;
+    }
+
+    if (target.closest('#submitBtn')) {
+      submitVote();
+      return;
+    }
+
+    var row = target.closest('.vote-opt');
+    if (row) {
+      var voteEl = root.querySelector('#vote');
+      if (isOwner || card.status !== 'ongoing' || state.voted) return;
+      if (voteEl && !voteEl.contains(row)) return;
       var key = row.dataset.vote;
       state.selected = state.selected === key ? null : key;
       updateVoteUI(false);
+    }
+  });
+
+  root.addEventListener('input', function (event) {
+    if (event.target && event.target.id === 'reasonInput') {
+      var reasonCount = root.querySelector('#reasonCount');
+      if (reasonCount) reasonCount.textContent = event.target.value.length + '/300';
+    }
+  });
+
+  if (dialog) {
+    dialog.addEventListener('click', function (event) {
+      if (event.target.closest('[data-dialog-cancel]')) {
+        closeDialog();
+        return;
+      }
+      if (event.target.closest('#dialogConfirm')) {
+        var action = dialogAction;
+        closeDialog();
+        if (action) action();
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !dialog.hidden) closeDialog();
     });
   }
 
-  if (voteForm) {
-    voteForm.addEventListener('click', function (event) {
-      if (event.target.closest('#submitBtn')) submitVote();
-    });
-  }
-
-  if (reasonInput) {
-    reasonInput.addEventListener('input', function () {
-      if (reasonCount) reasonCount.textContent = reasonInput.value.length + '/300';
-    });
-  }
-
-  if (commentList) {
-    commentList.addEventListener('click', function (event) {
-      if (event.target.closest('[data-withdraw]')) withdrawComment();
-    });
-  }
-
-  if (shareBtn) {
-    shareBtn.addEventListener('click', function () {
-      showToast('分享图随后产出（P8）');
-    });
-  }
-
+  var backBtn = $('#backBtn');
   if (backBtn) {
     backBtn.addEventListener('click', function () {
       window.location.href = 'index.html';
@@ -462,7 +641,15 @@
     });
   });
 
-  renderComments();
-  updateVoteUI(false);
+  /* ---------- 启动 ---------- */
+
+  renderAll();
   updateMeta();
+
+  if (store) {
+    var flash = store.takeFlash();
+    if (flash) {
+      window.setTimeout(function () { showToast(flash); }, 180);
+    }
+  }
 })();

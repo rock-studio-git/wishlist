@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/pages.css">
 </head>
 <body>
   <div class="device">
@@ -65,12 +66,27 @@
         <div id="detailRoot"></div>
       </main>
 
+      <!-- Dialog 确认弹窗（主人态：采纳 / 删除评论 / 删除卡片，02 6.10） -->
+      <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+        <div class="dialog__mask" data-dialog-cancel></div>
+        <div class="dialog__panel">
+          <h2 class="dialog__title" id="dialogTitle"></h2>
+          <p class="dialog__desc" id="dialogDesc"></p>
+          <div class="dialog__actions">
+            <button class="btn btn--soft" type="button" data-dialog-cancel>取消</button>
+            <button class="btn btn--primary" type="button" id="dialogConfirm"></button>
+          </div>
+        </div>
+      </div>
+
       <!-- Toast -->
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     </div>
   </div>
 
+  <script src="store.js"></script>
+  <script src="cards.js"></script>
   <script src="detail.js"></script>
 </body>
 </html>

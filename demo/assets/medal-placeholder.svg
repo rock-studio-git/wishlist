@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="勋章墙占位图">
+  <rect x="1" y="1" width="638" height="318" rx="24" fill="#F6F4EF" stroke="#D6D0C4" stroke-width="2" stroke-dasharray="8 8"/>
+
+  <!-- 第一排：金 / 银 / 铜 -->
+  <g transform="translate(140 100)">
+    <path d="M-24 -34 -6 -4 -24 -8 -36 -28Z" fill="#2B5949" opacity=".16"/>
+    <path d="M24 -34 6 -4 24 -8 36 -28Z" fill="#E0722B" opacity=".24"/>
+    <circle cx="0" cy="12" r="40" fill="#C9962E"/>
+    <circle cx="0" cy="12" r="31" fill="#FBF1D8"/>
+    <path d="M0 -6 5.2 4.4 16.6 6 8.4 14 10.4 25.4 0 19.8 -10.4 25.4 -8.4 14 -16.6 6 -5.2 4.4Z" fill="#C9962E"/>
+  </g>
+  <g transform="translate(320 100)">
+    <path d="M-24 -34 -6 -4 -24 -8 -36 -28Z" fill="#2B5949" opacity=".16"/>
+    <path d="M24 -34 6 -4 24 -8 36 -28Z" fill="#3D6FB8" opacity=".2"/>
+    <circle cx="0" cy="12" r="40" fill="#8D9BAE"/>
+    <circle cx="0" cy="12" r="31" fill="#FFFFFF"/>
+    <path d="M0 -4 8 4 0 20 -8 4Z" fill="#8D9BAE"/>
+  </g>
+  <g transform="translate(500 100)">
+    <path d="M-24 -34 -6 -4 -24 -8 -36 -28Z" fill="#2B5949" opacity=".16"/>
+    <path d="M24 -34 6 -4 24 -8 36 -28Z" fill="#E0722B" opacity=".24"/>
+    <circle cx="0" cy="12" r="40" fill="#B4784C"/>
+    <circle cx="0" cy="12" r="31" fill="#FBF1D8"/>
+    <path d="M-13 12h26M0 -1v26" stroke="#B4784C" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 第二排：银 / 铜 / 未点亮空槽 -->
+  <g transform="translate(140 236)">
+    <path d="M-24 -32 -6 -2 -24 -6 -36 -26Z" fill="#2B5949" opacity=".16"/>
+    <path d="M24 -32 6 -2 24 -6 36 -26Z" fill="#3D6FB8" opacity=".2"/>
+    <circle cx="0" cy="14" r="38" fill="#8D9BAE"/>
+    <circle cx="0" cy="14" r="29" fill="#FFFFFF"/>
+    <path d="M0 -2 8 6 0 22 -8 6Z" fill="#8D9BAE"/>
+  </g>
+  <g transform="translate(320 236)">
+    <path d="M-24 -32 -6 -2 -24 -6 -36 -26Z" fill="#2B5949" opacity=".16"/>
+    <path d="M24 -32 6 -2 24 -6 36 -26Z" fill="#E0722B" opacity=".24"/>
+    <circle cx="0" cy="14" r="38" fill="#B4784C"/>
+    <circle cx="0" cy="14" r="29" fill="#FBF1D8"/>
+    <path d="M-12 14h24M0 2v24" stroke="#B4784C" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(500 236)">
+    <circle cx="0" cy="6" r="36" fill="#F0EEF1" stroke="#D6D0C4" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M-11 6h22M0 -5v22" stroke="#B2B5AE" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
