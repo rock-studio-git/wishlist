@@ -46,10 +46,11 @@
   /* ---------- 我的发帖 + 盲盒池 ---------- */
 
   var cards = store.getMyCards();
-  var ongoingCount = cards.filter(function (card) { return card.status === 'ongoing'; }).length;
+  /* v3.3：待打赏盲盒 = 累计发帖数 - 已采纳数（store.getBoxCount，PRD 2.4-G） */
+  var boxCount = store.getBoxCount();
   var boxCountEl = $('#boxCount');
-  boxCountEl.textContent = '×' + ongoingCount;
-  boxCountEl.classList.toggle('box-row__count--zero', ongoingCount === 0);
+  boxCountEl.textContent = '×' + boxCount;
+  boxCountEl.classList.toggle('box-row__count--zero', boxCount === 0);
   $('#postCount').textContent = cards.length;
 
   function cardTotal(card) {

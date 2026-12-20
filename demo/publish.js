@@ -140,6 +140,9 @@
 
     uploadGrid.innerHTML = html;
     imgCount.textContent = state.images.length + '/' + MAX_IMAGES;
+    /* v3.3：满 9 张提示（PRD 2.2-A #6 图片超限） */
+    var limitEl = document.getElementById('imgLimitError');
+    if (limitEl) limitEl.hidden = state.images.length < MAX_IMAGES;
   }
 
   uploadGrid.addEventListener('click', function (event) {
@@ -165,6 +168,38 @@
   /* ---------- AI 生成选项 B（Demo 演示，不调用真实模型） ---------- */
 
   var aiRound = 0;
+
+  /* v3.3：AI 预打标——按选项 A 关键词推荐 1-2 个标签（可取消/更换） */
+  var TAG_HINTS = [
+    [/数码|耳机|手机|电脑|键盘|相机/, ['数码']],
+    [/穿搭|衣服|鞋|包|裙子|外套/, ['穿搭']],
+    [/美食|吃|餐厅|下厨|外卖|火锅|奶茶/, ['美食']],
+    [/生活|租房|买房|家居|通勤|搬家/, ['生活']],
+    [/职场|工作|大厂|公司|offer|跳槽|加班/, ['职场']],
+    [/恋爱|对象|相亲|见家长|约会/, ['恋爱']],
+    [/学习|课|书|考|读|考研|雅思/, ['学习']],
+    [/游戏|手游|主机|switch|ps5/, ['游戏']],
+    [/旅行|旅游|海边|露营|出发|看海|假期/, ['旅行']],
+    [/家居|装修|家电|床|沙发/, ['家居']]
+  ];
+
+  function suggestTags(text) {
+    if (!text) return [];
+    var hints = [];
+    TAG_HINTS.forEach(function (pair) {
+      if (pair[0].test(text)) hints.push(pair[1][0]);
+    });
+    return hints.slice(0, 2);
+  }
+
+  function applyTagHints(text) {
+    if (!text || state.tags.length) return; // 已有标签时不覆盖，仅首次
+    var hints = suggestTags(text);
+    if (hints.length) {
+      state.tags = hints.filter(function (t) { return TAGS.indexOf(t) !== -1; }).slice(0, MAX_TAGS);
+      renderChips();
+    }
+  }
 
   function aiSuggest(text) {
     var pairs = [
@@ -204,6 +239,7 @@
       optA.classList.remove('is-error');
       optAError.hidden = true;
     }
+    applyTagHints(optA.value.trim());
   });
 
   /* ---------- 发布 / 保存 ---------- */

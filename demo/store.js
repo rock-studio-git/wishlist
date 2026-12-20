@@ -12,6 +12,8 @@
   var KEY_CARDS = 'wishlist.myCards';
   var KEY_SEEDED = 'wishlist.seeded';
   var KEY_FLASH = 'wishlist.flash';
+  var KEY_VOTES = 'wishlist.myVotes';   // 客人态投票记录（按卡片持久化）
+  var KEY_BOX = 'wishlist.box';          // 待打赏盲盒计数（累计发帖 - 已采纳）
 
   var memory = {};
   var WINDOW_NAME_KEY = '__wishlist_store__';
@@ -154,6 +156,8 @@
     if (account && !seeded) {
       cards = [seedCard()];
       writeJSON(KEY_SEEDED, true);
+      /* 预置卡计为「发 1 帖」→ 待打赏盲盒 +1 */
+      writeJSON(KEY_BOX, 1);
     }
     writeJSON(KEY_CARDS, cards);
     return cards;
@@ -187,6 +191,8 @@
     };
     cards.unshift(card);
     saveMyCards(cards);
+    /* 发 1 帖 → 盲盒 +1（PRD 2.4-G） */
+    writeJSON(KEY_BOX, getBoxCount() + 1);
     return card;
   }
 
@@ -226,6 +232,55 @@
     return message || null;
   }
 
+  /* ---------- 待打赏盲盒计数（累计发帖 − 已采纳，PRD 2.4-G） ---------- */
+
+  function getBoxCount() {
+    var count = readJSON(KEY_BOX, null);
+    return typeof count === 'number' && count >= 0 ? count : 0;
+  }
+
+  /* 采纳时消耗 1 个盲盒（调用前应已判定 count > 0） */
+  function spendBox() {
+    var next = Math.max(0, getBoxCount() - 1);
+    writeJSON(KEY_BOX, next);
+    return next;
+  }
+
+  /* ---------- 客人态投票记录（按卡片持久化，PRD 2.3 一次参与） ---------- */
+
+  function getMyVotes() {
+    var votes = readJSON(KEY_VOTES, {});
+    return votes && typeof votes === 'object' ? votes : {};
+  }
+
+  /* 返回某张卡片的投票记录 { vote, text, withdrawn }，未投过返回 null */
+  function getVote(cardId) {
+    var votes = getMyVotes();
+    var v = votes[String(cardId)];
+    if (!v) return null;
+    if (v.withdrawn) return { vote: null, text: '', withdrawn: true };
+    return { vote: v.vote, text: v.text || '', withdrawn: false };
+  }
+
+  function saveVote(cardId, data) {
+    var votes = getMyVotes();
+    votes[String(cardId)] = {
+      vote: data.vote,
+      text: data.text || '',
+      withdrawn: !!data.withdrawn
+    };
+    writeJSON(KEY_VOTES, votes);
+  }
+
+  /* 客人态投票：参与数 +1、所选选项 +1（样本卡为内存数据，仅本次会话） */
+  function recordVote(cardId, key) {
+    saveVote(cardId, { vote: key, text: '', withdrawn: false });
+  }
+
+  function withdrawVote(cardId) {
+    saveVote(cardId, { vote: null, text: '', withdrawn: true });
+  }
+
   window.WishlistStore = {
     ACCOUNTS: ACCOUNTS,
     getAccount: getAccount,
@@ -236,6 +291,12 @@
     updateCard: updateCard,
     deleteCard: deleteCard,
     setFlash: setFlash,
-    takeFlash: takeFlash
+    takeFlash: takeFlash,
+    getBoxCount: getBoxCount,
+    spendBox: spendBox,
+    getVote: getVote,
+    saveVote: saveVote,
+    recordVote: recordVote,
+    withdrawVote: withdrawVote
   };
 })();

@@ -63,7 +63,15 @@
     ? { name: account.name, initial: account.initial, color: account.color }
     : { name: rawCard.author || '匿名', initial: rawCard.initial || '匿', color: rawCard.color || 1 };
 
-  var state = { selected: null, voted: null, myComment: null };
+  /* v3.3：客人态投票持久化（store.getVote）—— 重新进入直接进入已投票态 */
+  var persistedVote = (!isOwner && store) ? store.getVote(card.id) : null;
+
+  var state = {
+    selected: null,
+    voted: persistedVote ? persistedVote.vote : null,
+    myComment: null,
+    persisted: !!persistedVote && !persistedVote.withdrawn
+  };
 
   function totalVotes() {
     return votes.a + votes.b + votes.none;
@@ -71,6 +79,12 @@
 
   function commentTotal() {
     return comments.filter(function (c) { return !c.withdrawn; }).length;
+  }
+
+  /* v3.3：票数基线——样本卡为内存数据；若本次会话已投票，票数在 votes 上即时反映。
+     持久化投票重新进入时，样本卡 votes 为原始值（不重复 +1），保持防跟风语义一致。 */
+  function totalVotes() {
+    return votes.a + votes.b + votes.none;
   }
 
   /* ---------- 工具 ---------- */
@@ -182,20 +196,41 @@
       '</div>';
   }
 
+  /* v3.3：已投票态（含纯投票）下的「撤回重投」入口 */
+  function renderWithdrawAction() {
+    if (isOwner || card.status !== 'ongoing' || state.voted === null) return '';
+    return '<div class="vote-withdraw"><button class="link-btn" type="button" id="withdrawVoteBtn">撤回重投</button></div>';
+  }
+
   function renderOwnerActions() {
     var ended = card.status === 'ended';
     return '' +
       '<div class="owner-actions' + (ended ? ' owner-actions--ended' : '') + '">' +
+        (ended ? '' : '<button class="link-btn owner-fill" type="button" id="fillResultBtn">回填结果</button>') +
         (ended ? '' : '<button class="btn btn--soft" type="button" id="editCardBtn">编辑卡片</button>') +
         '<button class="link-btn owner-delete" type="button" id="deleteCardBtn">删除卡片</button>' +
       '</div>';
   }
 
+  /* v3.3：主人态待打赏盲盒数（0 时采纳不可用） */
+  function renderBoxNote() {
+    if (!isOwner) return '';
+    var box = store ? store.getBoxCount() : 0;
+    return '<p class="owner-box-note">可送盲盒 <strong>×' + box + '</strong>' + (box === 0 ? ' · 暂无盲盒可送' : '') + '</p>';
+  }
+
   function renderAdoptNote() {
     if (card.status !== 'ended') return '';
     var final = currentFinalChoice();
-    if (!final) return '';
+    if (!final) {
+      /* v3.3：超时结束（无最终选择） */
+      return '<div class="adopt-note adopt-note--timeout"><strong>已结束</strong><span>· 超时未采纳</span></div>';
+    }
     var finalText = final.vote === 'none' ? '都不选' : final.text;
+    if (final.source === 'fill') {
+      /* v3.3：主人态回填结果（不发盲盒） */
+      return '<div class="adopt-note"><strong>最终选择</strong><span>· ' + esc(finalText) + '</span></div>';
+    }
     return '<div class="adopt-note"><strong>已采纳</strong><span>· 最终选择：' + esc(finalText) + '</span></div>';
   }
 
@@ -215,7 +250,7 @@
         '<button class="link-btn comment__delete" type="button" data-delete-comment="' + esc(c.id) + '" aria-label="删除' + esc(c.name) + '的评论">删除</button>' +
         '</span>';
     }
-    var textHtml = c.withdrawn ? '该评论已撤回' : esc(c.text);
+    var textHtml = c.withdrawn ? '该评论已撤回' : (c.text ? esc(c.text) : '<span class="comment__text--empty">（未写理由）</span>');
 
     return '' +
       '<article class="' + cls + '">' +
@@ -283,7 +318,9 @@
           '<p class="vote__caption" id="voteCaption"></p>' +
           '<div class="vote__list" role="group" aria-label="三选一">' + renderOptions() + '</div>' +
           (!isOwner && !ended ? renderForm() : '') +
+          (!isOwner && !ended ? renderWithdrawAction() : '') +
           renderAdoptNote() +
+          (isOwner ? renderBoxNote() : '') +
           (isOwner ? renderOwnerActions() : '') +
         '</section>' +
         '<footer class="detail-meta">' +
@@ -370,6 +407,12 @@
 
     if (submitBtn) submitBtn.disabled = !state.selected;
     if (voteForm) voteForm.hidden = revealed;
+
+    /* v3.3：撤回重投按钮显隐（仅客人态进行中且已投票） */
+    var withdrawBtn = root.querySelector('#withdrawVoteBtn');
+    if (withdrawBtn) {
+      withdrawBtn.hidden = !(revealed && !isOwner && card.status === 'ongoing' && state.voted !== null);
+    }
   }
 
   function updateMeta() {
@@ -400,21 +443,23 @@
 
     var reasonInput = root.querySelector('#reasonInput');
     var text = reasonInput ? reasonInput.value.trim() : '';
-    if (text) {
-      if (state.myComment) {
-        state.myComment.vote = key;
-        state.myComment.text = text;
-        state.myComment.time = '刚刚';
-        state.myComment.withdrawn = false;
-      } else {
-        var who = account || { name: '我', initial: '我', color: 1 };
-        state.myComment = {
-          id: 'my', name: who.name, initial: who.initial, color: who.color, vote: key, text: text,
-          time: '刚刚', adopted: false, mine: true, withdrawn: false
-        };
-        comments.unshift(state.myComment);
-      }
+
+    /* v3.3：纯投票也生成「我的评论」占位（可撤回）；有理由则写入理由 */
+    if (!state.myComment) {
+      var who = account || { name: '我', initial: '我', color: 1 };
+      state.myComment = {
+        id: 'my', name: who.name, initial: who.initial, color: who.color, vote: key, text: text,
+        time: '刚刚', adopted: false, mine: true, withdrawn: false
+      };
+      comments.unshift(state.myComment);
+    } else {
+      state.myComment.vote = key;
+      state.myComment.text = text;
+      state.myComment.time = '刚刚';
+      state.myComment.withdrawn = false;
     }
+
+    if (store) store.saveVote(card.id, { vote: key, text: text, withdrawn: false });
 
     updateVoteUI(true);
     renderComments();
@@ -423,15 +468,18 @@
   }
 
   function withdrawComment() {
-    if (!state.myComment || state.myComment.adopted) return;
-    if (state.voted) votes[state.voted] -= 1;
+    if (!state.voted) return;
+    if (state.myComment && state.myComment.adopted) return;
+    votes[state.voted] -= 1;
     state.voted = null;
     state.selected = null;
     var reasonInput = root.querySelector('#reasonInput');
     var reasonCount = root.querySelector('#reasonCount');
     if (reasonInput) reasonInput.value = '';
     if (reasonCount) reasonCount.textContent = '0/300';
-    state.myComment.withdrawn = true;
+    if (state.myComment) state.myComment.withdrawn = true;
+
+    if (store) store.withdrawVote(card.id);
 
     updateVoteUI(false);
     renderComments();
@@ -479,15 +527,34 @@
   function doAdopt(id) {
     var target = findComment(id);
     if (!target || target.adopted || card.status !== 'ongoing' || !isOwner) return;
+    /* v3.3：待打赏盲盒为 0 时不可采纳 */
+    if (store && store.getBoxCount() <= 0) {
+      showToast('暂无盲盒可送，请先发帖获得盲盒');
+      return;
+    }
     comments.forEach(function (c) { c.adopted = (c === target); });
     card.status = 'ended';
     finalChoice = finalChoiceOf(target);
+    finalChoice.source = 'adopt';
     comments.sort(function (a, b) { return (b.adopted ? 1 : 0) - (a.adopted ? 1 : 0); });
     if (store) {
       store.updateCard(card.id, { status: 'ended', comments: plainComments(), finalChoice: finalChoice });
+      store.spendBox();
     }
     renderAll();
     showToast('已采纳，盲盒已送出');
+  }
+
+  /* v3.3：主人态回填结果——直接选定最终选择结束卡片，不发盲盒 */
+  function doFillResult(key) {
+    if (!isOwner || card.status !== 'ongoing') return;
+    card.status = 'ended';
+    finalChoice = { vote: key, text: key === 'none' ? '都不选' : key.toUpperCase() + ' ' + optionText(key), source: 'fill' };
+    if (store) {
+      store.updateCard(card.id, { status: 'ended', finalChoice: finalChoice });
+    }
+    renderAll();
+    showToast('已回填结果，卡片已结束');
   }
 
   function doDeleteComment(id) {
@@ -516,6 +583,42 @@
       danger: false,
       onConfirm: function () { doAdopt(id); }
     });
+  }
+
+  /* v3.3：回填结果 Dialog——三选一，确认后结束卡片 */
+  function openFillResultDialog() {
+    var selected = null;
+    function buildDesc() {
+      var opts = [['a', 'A ' + optionText('a')], ['b', 'B ' + optionText('b')], ['none', '都不选（维持现状）']];
+      return '<div class="fill-options">' + opts.map(function (pair) {
+        return '<button class="fill-opt' + (selected === pair[0] ? ' is-selected' : '') + '" type="button" data-fill="' + pair[0] + '">' + esc(pair[1]) + '</button>';
+      }).join('') + '</div>';
+    }
+    dialogDesc.innerHTML = buildDesc();
+    dialogConfirm.textContent = '确定';
+    dialogConfirm.disabled = true;
+    dialogConfirm.classList.remove('btn--danger');
+    dialogConfirm.classList.add('btn--primary');
+    dialogTitle.textContent = '回填最终选择？';
+
+    function onClick(e) {
+      var btn = e.target.closest ? e.target.closest('[data-fill]') : null;
+      if (!btn) return;
+      selected = btn.getAttribute('data-fill');
+      dialogDesc.innerHTML = buildDesc();
+      dialogConfirm.disabled = false;
+    }
+    dialogDesc.addEventListener('click', onClick);
+
+    var action = function () {
+      if (selected) doFillResult(selected);
+      dialogDesc.removeEventListener('click', onClick);
+    };
+
+    dialogAction = action;
+    lastFocus = document.activeElement;
+    dialog.hidden = false;
+    dialogConfirm.focus();
   }
 
   function openDeleteCommentDialog(id) {
@@ -566,6 +669,11 @@
       return;
     }
 
+    if (target.closest('#fillResultBtn')) {
+      openFillResultDialog();
+      return;
+    }
+
     if (target.closest('#deleteCardBtn')) {
       openDeleteCardDialog();
       return;
@@ -584,6 +692,11 @@
     }
 
     if (target.closest('[data-withdraw]')) {
+      withdrawComment();
+      return;
+    }
+
+    if (target.closest('#withdrawVoteBtn')) {
       withdrawComment();
       return;
     }
@@ -618,6 +731,7 @@
         return;
       }
       if (event.target.closest('#dialogConfirm')) {
+        if (dialogConfirm.disabled) return;
         var action = dialogAction;
         closeDialog();
         if (action) action();
@@ -642,6 +756,16 @@
   });
 
   /* ---------- 启动 ---------- */
+
+  /* v3.3：持久化已投票时，注入「我的评论」占位（重新进入也能看到自己投的） */
+  if (state.persisted && state.voted && !isOwner && card.status === 'ongoing') {
+    var who = account || { name: '我', initial: '我', color: 1 };
+    state.myComment = {
+      id: 'my', name: who.name, initial: who.initial, color: who.color, vote: state.voted,
+      text: persistedVote.text || '', time: '刚刚', adopted: false, mine: true, withdrawn: false
+    };
+    comments.unshift(state.myComment);
+  }
 
   renderAll();
   updateMeta();

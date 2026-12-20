@@ -693,6 +693,18 @@
   flex: 1;
 }
 
+.owner-fill {
+  flex: none;
+  color: var(--color-primary-deep);
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  margin: -10px 0 -10px 0;
+}
+
+.owner-fill:active {
+  background: var(--color-bg-sunken);
+}
+
 .owner-delete {
   flex: none;
   color: var(--color-error);
@@ -706,6 +718,68 @@
 
 .owner-actions--ended {
   justify-content: flex-start;
+}
+
+.owner-box-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-sub);
+  color: var(--color-ink-3);
+}
+
+.owner-box-note strong {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+.vote-withdraw {
+  margin-top: var(--space-3);
+  text-align: right;
+}
+
+.vote-withdraw .link-btn {
+  color: var(--color-ink-3);
+}
+
+.fill-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.fill-opt {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-ink-1);
+  font-size: var(--font-body);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.fill-opt.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-weight: var(--font-weight-bold);
+}
+
+.adopt-note--timeout {
+  background: var(--color-disabled-bg);
+}
+
+.adopt-note--timeout strong {
+  color: var(--color-ink-2);
+}
+
+.adopt-note--timeout span {
+  color: var(--color-ink-2);
+}
+
+.comment__text--empty {
+  color: var(--color-ink-3);
 }
 
 .comment__ops {
