@@ -14,6 +14,9 @@
   var KEY_FLASH = 'wishlist.flash';
   var KEY_VOTES = 'wishlist.myVotes';   // 客人态投票记录（按卡片持久化）
   var KEY_BOX = 'wishlist.box';          // 待打赏盲盒计数（累计发帖 - 已采纳）
+  var KEY_MEDALS = 'wishlist.myMedals'; // 客人已收集勋章 user_medal（{ medal_id: count }）
+  var KEY_PENDING = 'wishlist.pendingBox'; // 待拆盲盒数（被采纳后 +1）
+  var KEY_MEDAL_SEEDED = 'wishlist.medalSeeded'; // 首访是否已预置勋章（demo 展示用）
 
   var memory = {};
   var WINDOW_NAME_KEY = '__wishlist_store__';
@@ -281,6 +284,76 @@
     saveVote(cardId, { vote: null, text: '', withdrawn: true });
   }
 
+  /* ---------- 勋章系统（PRD 2.4 · 客人已收集 user_medal + 待拆盲盒） ---------- */
+
+  /* 已收集勋章：{ medal_id: count } */
+  function getMyMedals() {
+    var medals = readJSON(KEY_MEDALS, null);
+    return medals && typeof medals === 'object' ? medals : {};
+  }
+
+  function setMyMedals(medals) {
+    writeJSON(KEY_MEDALS, medals);
+  }
+
+  /* 待拆盲盒数（被采纳后 +1） */
+  function getPendingBox() {
+    var count = readJSON(KEY_PENDING, null);
+    return typeof count === 'number' && count >= 0 ? count : 0;
+  }
+
+  function addPendingBox(n) {
+    var next = getPendingBox() + (n || 1);
+    writeJSON(KEY_PENDING, next);
+    return next;
+  }
+
+  /* 拆盲盒：按 drop_rate 权重随机开出一枚勋章，记入已收集（+1） */
+  function openBox(medals) {
+    if (getPendingBox() <= 0) return null;
+    var pool = medals || [];
+    if (!pool.length) return null;
+
+    var total = 0;
+    var i;
+    for (i = 0; i < pool.length; i += 1) {
+      total += pool[i].drop_rate || 0;
+    }
+    if (total <= 0) return null;
+
+    var roll = Math.random() * total;
+    var picked = pool[pool.length - 1];
+    var acc = 0;
+    for (i = 0; i < pool.length; i += 1) {
+      acc += pool[i].drop_rate || 0;
+      if (roll < acc) { picked = pool[i]; break; }
+    }
+
+    var mine = getMyMedals();
+    mine[picked.id] = (mine[picked.id] || 0) + 1;
+    setMyMedals(mine);
+    writeJSON(KEY_PENDING, getPendingBox() - 1);
+    return picked;
+  }
+
+  /* 点亮判定：count >= light_threshold（PRD 2.4） */
+  function isMedalLit(medal) {
+    var mine = getMyMedals();
+    var count = mine[medal.id] || 0;
+    return count >= medal.light_threshold;
+  }
+
+  /* 首访预置：给当前账号预置几枚已点亮勋章 + 1 个待拆盲盒，便于 demo 一眼看效果 */
+  function seedMedals() {
+    if (readJSON(KEY_MEDAL_SEEDED, false)) return;
+    var account = getAccount();
+    if (!account) return;
+    /* m1 设计师×3、m2 审阅官×3、m3 星推官×4、m6 守护使×2 —— 均达点亮阈值 */
+    setMyMedals({ m1: 3, m2: 3, m3: 4, m6: 2 });
+    writeJSON(KEY_PENDING, 1);
+    writeJSON(KEY_MEDAL_SEEDED, true);
+  }
+
   window.WishlistStore = {
     ACCOUNTS: ACCOUNTS,
     getAccount: getAccount,
@@ -297,6 +370,13 @@
     getVote: getVote,
     saveVote: saveVote,
     recordVote: recordVote,
-    withdrawVote: withdrawVote
+    withdrawVote: withdrawVote,
+    getMyMedals: getMyMedals,
+    setMyMedals: setMyMedals,
+    getPendingBox: getPendingBox,
+    addPendingBox: addPendingBox,
+    openBox: openBox,
+    isMedalLit: isMedalLit,
+    seedMedals: seedMedals
   };
 })();

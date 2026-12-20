@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2F0EA">
+  <title>愿望清单 · 拆盲盒</title>
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/pages.css">
+</head>
+<body>
+  <div class="device">
+    <div class="screen screen--openbox">
+
+      <!-- 模拟状态栏（桌面画框展示；移动端隐藏） -->
+      <div class="statusbar" aria-hidden="true">
+        <span class="statusbar__island"></span>
+        <span class="statusbar__time">9:41</span>
+        <span class="statusbar__icons">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="1"/>
+            <rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/>
+            <rect x="9.2" y="3" width="3" height="9" rx="1"/>
+            <rect x="13.8" y="0" width="3" height="12" rx="1"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M1.6 4.1a9.2 9.2 0 0 1 12.8 0"/>
+            <path d="M4.1 6.8a5.7 5.7 0 0 1 7.8 0"/>
+            <circle cx="8" cy="9.9" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">
+            <rect x="0.6" y="0.6" width="21" height="10.8" rx="3" stroke="currentColor" stroke-opacity=".4"/>
+            <rect x="2.2" y="2.2" width="17" height="7.6" rx="1.8" fill="currentColor"/>
+            <path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".45"/>
+          </svg>
+        </span>
+      </div>
+
+      <!-- 模拟原生导航栏：返回 + 标题 + 微信胶囊 -->
+      <header class="navbar navbar--sub">
+        <button class="back" type="button" id="backBtn" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m14.5 5-7 7 7 7"/>
+          </svg>
+        </button>
+        <h1 class="navbar__title">拆盲盒</h1>
+        <div class="capsule" aria-label="小程序胶囊按钮（外观模拟）">
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="更多">
+            <svg width="20" height="8" viewBox="0 0 20 8" fill="currentColor" aria-hidden="true">
+              <circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="16" cy="4" r="1.7"/>
+            </svg>
+          </button>
+          <span class="capsule__split"></span>
+          <button class="capsule__btn" type="button" data-toast="这里模拟微信小程序的胶囊按钮" aria-label="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- P6 拆盲盒（客人态，02 v3.4） -->
+      <main class="page openbox-page">
+
+        <section class="openbox-stage" id="openboxStage">
+          <!-- 待拆状态 -->
+          <div class="openbox-state" id="stateIdle">
+            <p class="openbox-count" id="boxCount">待拆盲盒 ×1</p>
+            <div class="openbox-art" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <path class="ob-lid" d="M18 52 h84 l-8 -22 a6 6 0 0 0 -6 -4 h-56 a6 6 0 0 0 -6 4 Z"/>
+                <rect class="ob-body" x="24" y="52" width="72" height="48" rx="8"/>
+                <path class="ob-ribbon" d="M60 52 v48 M24 68 q36 14 72 0"/>
+              </svg>
+            </div>
+            <p class="openbox-hint">点一下，看看这次开出哪枚勋章</p>
+            <button class="btn btn--primary openbox-btn" id="openBtn" type="button">拆开盲盒</button>
+          </div>
+
+          <!-- 开出结果状态 -->
+          <div class="openbox-state" id="stateResult" hidden>
+            <p class="openbox-count" id="resultLabel">开出勋章</p>
+            <div class="openbox-result-medal" id="resultMedal"></div>
+            <p class="openbox-result-name" id="resultName"></p>
+            <p class="openbox-result-rarity" id="resultRarity"></p>
+            <button class="btn btn--primary openbox-btn" id="againBtn" type="button">再拆一个</button>
+            <button class="btn btn--soft openbox-btn" id="doneBtn" type="button">去看勋章墙</button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="medals.js"></script>
+  <script src="openbox.js"></script>
+</body>
+</html>

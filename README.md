@@ -4,7 +4,7 @@
 > 本轮交付目标为**可体验 Demo**：用 Web 页面模拟小程序端（设计遵循微信小程序规范，实现为 Web）。
 
 **仓库**：`git@github.com:rock-studio-git/wishlist.git` ｜ 默认分支 `main`
-**当前状态**：第 1–4 步完成（项目规范 v1.18 / 功能脑暴 / PRD v1.3 / 设计规范 v3.3）→ **页面 Demo 前置产出中：P0 领取 / P1 广场 / P2 详情（客人态 + 主人态）/ P3 发布编辑 / P4 我的 / P5 他人主页已产出并完成 PRD 查漏补缺，待 Owner 确认；勋章模块（P6/P7/勋章墙）以占位图代替**；第 5、6 步顺延。
+**当前状态**：第 1–4 步完成（项目规范 v1.19 / 功能脑暴 / PRD v1.3 / 设计规范 v3.4）→ **页面 Demo 前置产出中：P0 领取 / P1 广场 / P2 详情（客人态 + 主人态）/ P3 发布编辑 / P4 我的 / P5 他人主页 / P6 拆盲盒 已产出（含 PRD 查漏 + 勋章模块落地，卡通徽章形态），待 Owner 确认；P7 勋章详情弹层仍延后**；第 5、6 步顺延。
 
 > 🖥️ **MacBook 首次接入这个项目？** 直接看 [`交接单-Mac接棒-20261208.md`](交接单-Mac接棒-20261208.md)，里面从配 SSH 到克隆到接手，步骤全了。
 
@@ -40,9 +40,9 @@ git add -A && git commit -m "[第N步] 描述" && git push origin main
 
 | 编号 | 文档 | 职责 | 状态 |
 | --- | --- | --- | --- |
-| 00 | [项目规范](docs/00-项目规范.md) | 项目宪法：方向、流程、节奏、接力机制 | ✅ v1.18 |
+| 00 | [项目规范](docs/00-项目规范.md) | 项目宪法：方向、流程、节奏、接力机制 | ✅ v1.19 |
 | 01 | [产品需求文档（PRD）](docs/01-产品需求文档.md) | 定义做什么、不做什么、验收标准（功能边界以此为准） | ✅ v1.3（取消标签筛选 / 国籍展示；列表项只展示参与数 · 评论数；广场只展示 A/B；已结束卡留广场；纯投票可撤回；回填结果） |
-| 02 | [设计规范文档](docs/02-设计规范文档.md) | 视觉、交互、组件、走查标准（Token 唯一来源） | ✅ v3.3（松墨绿 + Noto Sans SC；TabBar 两 Tab + 广场悬浮发布 FAB；P0/P3/P4/P5/P2 主人态版式；危险主按钮；投票持久化 + 回填结果 + 超时结束；勋章占位） |
+| 02 | [设计规范文档](docs/02-设计规范文档.md) | 视觉、交互、组件、走查标准（Token 唯一来源） | ✅ v3.4（松墨绿 + Noto Sans SC；TabBar 两 Tab + 广场悬浮发布 FAB；卡通徽章形态 + P6 拆盲盒 + P4/P5 勋章墙；P0/P3/P4/P5/P2 主人态版式；危险主按钮；投票持久化 + 回填结果 + 超时结束） |
 | 03 | 技术开发文档 | 架构、选型、数据模型、接口 | ⬜ 顺延待建 |
 | 04 | 版本迭代日志 | 变更记录、版本演进 | ⬜ 顺延待建 |
 
@@ -54,7 +54,7 @@ git add -A && git commit -m "[第N步] 描述" && git push origin main
 Wishlist/
 ├── README.md              项目名片（本文件）
 ├── docs/                  5 份角色文档 —— 项目约定的唯一归宿
-├── demo/                  可体验 Demo（Web 模拟小程序）：claim.html（P0 领取）/ index.html（P1 广场）/ detail.html（P2 详情，客人态 + 主人态）/ publish.html（P3 发布编辑）/ me.html（P4 我的）/ user.html（P5 他人主页）/ store.js（本地数据层）/ cards.js / app.js / detail.js / publish.js / me.js / user.js / styles（含 pages.css、fonts.css）/ assets（自托管 Noto Sans SC 字体子集、medal-placeholder.svg）
+├── demo/                  可体验 Demo（Web 模拟小程序）：claim.html（P0 领取）/ index.html（P1 广场）/ detail.html（P2 详情，客人态 + 主人态）/ publish.html（P3 发布编辑）/ me.html（P4 我的）/ user.html（P5 他人主页）/ openbox.html（P6 拆盲盒）/ store.js（本地数据层）/ cards.js / medals.js（卡通勋章图案库）/ app.js / detail.js / publish.js / me.js / user.js / openbox.js / styles（含 pages.css、fonts.css）/ assets（自托管 Noto Sans SC 字体子集、medal-placeholder.svg）
 ├── 参考图/                 Owner 提供的设计参考截图（仅本地参考，不随公开仓库分发）
 ├── .workbuddy/memory/     每日工作日志 —— 接力细节
 └── miniprogram/           小程序代码（后续步骤建立）
@@ -69,7 +69,7 @@ Wishlist/
 → [6] 迭代日志规则 ⏸ 顺延 → [7] 设计稿 → [8] 前端静态页 → [9] 后端接口
 → [10] 前后端联调 → [11] 发布验收
 
-前置进行中：页面 Demo（P0 领取 / P1 广场 / P2 详情客人态 + 主人态 / P3 发布编辑 / P4 我的 / P5 他人主页已产出待确认；P6 拆盲盒 / P7 勋章详情 / 勋章墙以占位图代替；P8 分享延后）
+前置进行中：页面 Demo（P0 领取 / P1 广场 / P2 详情客人态 + 主人态 / P3 发布编辑 / P4 我的 / P5 他人主页 / P6 拆盲盒已产出待确认；P7 勋章详情弹层延后；P8 分享延后）
 ```
 
 上一阶段未获 Owner 确认，不得进入下一阶段。

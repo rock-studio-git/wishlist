@@ -74,14 +74,13 @@
           </div>
         </section>
 
-        <!-- ② TA 的勋章墙（勋章模块暂搁置：占位图；客人态仅展示已点亮 + 空槽） -->
+        <!-- ② TA 的勋章墙（客人态：仅展示已点亮） -->
         <section class="panel" aria-label="TA 的勋章墙">
           <div class="panel__head">
             <h2 class="panel__title">TA 的勋章墙</h2>
             <span class="panel__hint">仅展示已点亮</span>
           </div>
-          <img class="medal-placeholder" src="assets/medal-placeholder.svg" alt="勋章墙占位图：勋章模块制作中" width="640" height="320">
-          <p class="panel__note">勋章模块制作中 · 仅展示已点亮，未点亮留空槽</p>
+          <div class="medal-wall" id="medalWall"></div>
         </section>
 
         <!-- ③ TA 发布的卡片 -->
@@ -102,6 +101,7 @@
 
   <script src="store.js"></script>
   <script src="cards.js"></script>
+  <script src="medals.js"></script>
   <script src="user.js"></script>
 </body>
 </html>

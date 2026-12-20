@@ -10,6 +10,7 @@
 
   var store = window.WishlistStore;
   var CARDS = window.WISHLIST_CARDS || {};
+  var MEDALS = (window.WishlistMedals && window.WishlistMedals.MEDALS) || [];
   var $ = function (sel) { return document.querySelector(sel); };
   var params = new URLSearchParams(window.location.search);
 
@@ -72,6 +73,46 @@
   avatarEl.style.background = 'var(--color-avatar-' + color + ')';
   avatarEl.textContent = initial;
   nameEl.textContent = name;
+
+  /* ---------- TA 的勋章墙（客人态：仅展示已点亮） ---------- */
+
+  /* 演示：按账号名哈希稳定生成「对方已点亮」的勋章集（确定性，同一个人每次一致） */
+  function nameHash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i += 1) {
+      h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+
+  function renderMedalWall() {
+    var wallEl = $('#medalWall');
+    if (!wallEl || !MEDALS.length) return;
+
+    var h = nameHash(name);
+    var litIds = {};
+    MEDALS.forEach(function (medal, idx) {
+      /* 约一半勋章点亮，具体哪些由名字决定，保证稳定 */
+      var bit = (h >> (idx % 16)) & 1;
+      if (bit) litIds[medal.id] = true;
+    });
+    var litList = MEDALS.filter(function (medal) { return litIds[medal.id]; });
+
+    if (!litList.length) {
+      wallEl.innerHTML = '<p class="medal-wall__empty">TA 还没有点亮任何勋章</p>';
+      return;
+    }
+
+    wallEl.innerHTML = litList.map(function (medal) {
+      return '' +
+        '<div class="medal-cell is-lit" role="img" aria-label="' + medal.name + '">' +
+          window.WishlistMedals.medalSVG(medal, 52, true) +
+          '<span class="medal-cell__name">' + esc(medal.name) + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  renderMedalWall();
 
   /* ---------- TA 的卡片 ---------- */
 

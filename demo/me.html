@@ -83,16 +83,29 @@
             </div>
             <span class="box-row__count" id="boxCount">×1</span>
           </div>
+          <button class="box-row box-row--link" type="button" id="openBoxRow">
+            <span class="box-icon box-icon--alt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l2.4 4.8 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.8l.9-5.4-3.9-3.8 5.4-.8Z"/>
+              </svg>
+            </span>
+            <div class="box-row__text">
+              <span class="box-row__title">待拆盲盒</span>
+              <span class="box-row__sub">评论被采纳后收到，拆出随机勋章</span>
+            </div>
+            <span class="box-row__count" id="pendingBoxCount">×1</span>
+            <svg class="mini-item__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          </button>
         </section>
 
-        <!-- ② 勋章墙（勋章模块暂搁置：占位图） -->
+        <!-- ② 勋章墙（主人态：已点亮 + 未点亮空槽 + 收集进度） -->
         <section class="panel" aria-label="勋章墙">
           <div class="panel__head">
             <h2 class="panel__title">勋章墙</h2>
-            <span class="panel__hint">占位图</span>
+            <span class="panel__hint">已点亮 <span id="litCount">0</span> / <span id="totalCount">0</span></span>
           </div>
-          <img class="medal-placeholder" src="assets/medal-placeholder.svg" alt="勋章墙占位图：勋章模块制作中" width="640" height="320">
-          <p class="panel__note">勋章模块制作中 · 主人态将展示收集进度与点亮阈值</p>
+          <div class="medal-wall" id="medalWall"></div>
+          <p class="panel__note">拆盲盒开出勋章，收集数量达标即可点亮，一经点亮永不失效</p>
         </section>
 
         <!-- ③ 我的发帖 -->
@@ -134,6 +147,7 @@
   </div>
 
   <script src="store.js"></script>
+  <script src="medals.js"></script>
   <script src="me.js"></script>
 </body>
 </html>

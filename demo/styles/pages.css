@@ -815,6 +815,168 @@
   color: var(--color-primary-deep);
 }
 
+/* ---------- 勋章墙（卡通徽章形态，02 v3.4） ---------- */
+
+.medal-wall {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4) var(--space-3);
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.medal-wall__empty {
+  margin: 0;
+  padding: var(--space-4) 0;
+  color: var(--color-ink-3);
+  font-size: var(--font-sub);
+  text-align: center;
+}
+
+.medal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.medal-cell .medal {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(31, 37, 33, 0.08));
+}
+
+.medal-cell.is-unlit .medal {
+  opacity: 0.45;
+  filter: none;
+}
+
+.medal-cell__name {
+  font-size: var(--font-caption);
+  color: var(--color-ink-2);
+  line-height: 1.35;
+}
+
+.medal-cell__tag {
+  font-size: var(--font-caption);
+  color: var(--color-ink-4);
+  line-height: 1;
+}
+
+.medal-cell__tag.is-done {
+  color: var(--color-gold-deep);
+}
+
+/* 待拆盲盒入口行（P4，02 v3.4） */
+.box-row--link {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.box-icon--alt {
+  background: var(--color-gold-soft);
+  color: var(--color-gold-deep);
+}
+
+.box-row--link .mini-item__arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-ink-4);
+}
+
+/* ---------- P6 拆盲盒（02 v3.4） ---------- */
+
+.openbox-page {
+  padding-top: var(--space-6);
+}
+
+.openbox-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.openbox-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-4);
+}
+
+.openbox-count {
+  margin: 0;
+  font-size: var(--font-sub);
+  color: var(--color-ink-3);
+}
+
+.openbox-art {
+  width: 120px;
+  height: 120px;
+}
+
+.openbox-art .ob-lid {
+  fill: var(--color-primary);
+  stroke: var(--color-primary-deep);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.openbox-art .ob-body {
+  fill: var(--color-primary-soft);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.openbox-art .ob-ribbon {
+  stroke: var(--color-gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.openbox-hint {
+  margin: 0;
+  font-size: var(--font-sub);
+  color: var(--color-ink-2);
+}
+
+.openbox-btn {
+  width: 100%;
+  max-width: 280px;
+}
+
+.openbox-result-medal {
+  display: grid;
+  place-items: center;
+}
+
+.openbox-result-medal .medal {
+  filter: drop-shadow(0 4px 8px rgba(31, 37, 33, 0.12));
+}
+
+.openbox-result-name {
+  margin: 0;
+  font-size: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink-1);
+}
+
+.openbox-result-rarity {
+  margin: 0;
+  font-size: var(--font-sub);
+  color: var(--color-ink-3);
+}
+
 /* ---------- 窄屏画框内的细节修正 ---------- */
 
 @media (max-width: 360px) {

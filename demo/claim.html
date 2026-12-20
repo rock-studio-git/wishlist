@@ -123,6 +123,8 @@
           showToast('测试账号已被领完，请稍后再试');
           return;
         }
+        /* 首访预置：几枚已点亮勋章 + 1 个待拆盲盒，便于 demo 直接看效果 */
+        if (window.WishlistStore.seedMedals) { window.WishlistStore.seedMedals(); }
         btn.disabled = true;
         btn.textContent = '已领取：' + account.name + '，正在进入…';
         window.setTimeout(function () {

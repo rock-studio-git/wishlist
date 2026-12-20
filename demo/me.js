@@ -10,6 +10,7 @@
      ============================================================ */
 
   var store = window.WishlistStore;
+  var MEDALS = (window.WishlistMedals && window.WishlistMedals.MEDALS) || [];
   var $ = function (sel) { return document.querySelector(sel); };
 
   var account = store.getAccount();
@@ -43,6 +44,39 @@
   avatarEl.textContent = account.initial;
   nameEl.textContent = account.name;
 
+  /* ---------- 勋章墙（主人态：已点亮 + 空槽 + 收集进度） ---------- */
+
+  function renderMedalWall() {
+    var wallEl = $('#medalWall');
+    if (!wallEl || !MEDALS.length) return;
+
+    var mine = store.getMyMedals();
+    var litCount = 0;
+
+    wallEl.innerHTML = MEDALS.map(function (medal) {
+      var count = mine[medal.id] || 0;
+      var lit = count >= medal.light_threshold;
+      if (lit) litCount += 1;
+
+      var svg = window.WishlistMedals.medalSVG(medal, 52, lit);
+      var progress = lit
+        ? '<span class="medal-cell__tag is-done">已点亮</span>'
+        : '<span class="medal-cell__tag">' + count + '/' + medal.light_threshold + '</span>';
+
+      return '' +
+        '<div class="medal-cell' + (lit ? ' is-lit' : '') + '" role="img" aria-label="' + medal.name + (lit ? '（已点亮）' : '（未点亮 ' + count + '/' + medal.light_threshold + '）') + '">' +
+          svg +
+          '<span class="medal-cell__name">' + esc(medal.name) + '</span>' +
+          progress +
+        '</div>';
+    }).join('');
+
+    $('#litCount').textContent = litCount;
+    $('#totalCount').textContent = MEDALS.length;
+  }
+
+  renderMedalWall();
+
   /* ---------- 我的发帖 + 盲盒池 ---------- */
 
   var cards = store.getMyCards();
@@ -52,6 +86,20 @@
   boxCountEl.textContent = '×' + boxCount;
   boxCountEl.classList.toggle('box-row__count--zero', boxCount === 0);
   $('#postCount').textContent = cards.length;
+
+  /* v3.4：待拆盲盒（被采纳后 +1）入口 */
+  var pendingCount = store.getPendingBox();
+  var pendingEl = $('#pendingBoxCount');
+  if (pendingEl) {
+    pendingEl.textContent = '×' + pendingCount;
+    pendingEl.classList.toggle('box-row__count--zero', pendingCount === 0);
+  }
+  var openBoxRow = $('#openBoxRow');
+  if (openBoxRow) {
+    openBoxRow.addEventListener('click', function () {
+      window.location.href = 'openbox.html';
+    });
+  }
 
   function cardTotal(card) {
     var v = card.votes || {};
