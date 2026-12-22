@@ -99,6 +99,19 @@
     return '<span class="avatar' + (extraClass ? ' ' + extraClass : '') + '" style="background:var(--color-avatar-' + color + ')" aria-hidden="true">' + esc(initial) + '</span>';
   }
 
+  /* 02 v3.6：参与数 icon + 数字 · 评论数 icon + 数字（降级为纯文字） */
+  function metaHtml(votes, comments) {
+    return (window.WishlistIcons && window.WishlistIcons.meta)
+      ? window.WishlistIcons.meta(votes, comments)
+      : (votes + ' 人参与 · ' + comments + ' 条评论');
+  }
+
+  /* 02 v3.6：主人态 / 评论操作 icon 按钮（纯 icon + aria-label，44px 热区） */
+  function iconBtnHtml(id, iconName, label, cls) {
+    var ic = (window.WishlistIcons && window.WishlistIcons.ICONS) || {};
+    return '<button class="icon-btn ' + cls + '" type="button"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + label + '" title="' + label + '">' + (ic[iconName] || '') + '</button>';
+  }
+
   function voteLabel(key) {
     if (key === 'a') return '投了 A';
     if (key === 'b') return '投了 B';
@@ -206,9 +219,9 @@
     var ended = card.status === 'ended';
     return '' +
       '<div class="owner-actions' + (ended ? ' owner-actions--ended' : '') + '">' +
-        (ended ? '' : '<button class="link-btn owner-fill" type="button" id="fillResultBtn">回填结果</button>') +
-        (ended ? '' : '<button class="btn btn--soft" type="button" id="editCardBtn">编辑卡片</button>') +
-        '<button class="link-btn owner-delete" type="button" id="deleteCardBtn">删除卡片</button>' +
+        (ended ? '' : iconBtnHtml('fillResultBtn', 'fill', '回填结果', 'icon-btn--fill')) +
+        (ended ? '' : iconBtnHtml('editCardBtn', 'edit', '编辑卡片', 'icon-btn--edit')) +
+        iconBtnHtml('deleteCardBtn', 'del', '删除卡片', 'icon-btn--delete') +
       '</div>';
   }
 
@@ -216,7 +229,7 @@
   function renderBoxNote() {
     if (!isOwner) return '';
     var box = store ? store.getBoxCount() : 0;
-    return '<p class="owner-box-note">可送盲盒 <strong>×' + box + '</strong>' + (box === 0 ? ' · 暂无盲盒可送' : '') + '</p>';
+    return '<p class="owner-box-note"><span class="owner-box-note__ic" aria-hidden="true">' + ((window.WishlistIcons && window.WishlistIcons.ICONS.adopt) || '') + '</span>可送盲盒 <strong>×' + box + '</strong>' + (box === 0 ? ' · 暂无盲盒可送' : '') + '</p>';
   }
 
   function renderAdoptNote() {
@@ -259,9 +272,9 @@
     if (isOwner && !c.withdrawn) {
       ops = '<span class="comment__ops">' +
         (card.status === 'ongoing' && !c.adopted
-          ? '<button class="link-btn comment__adopt" type="button" data-adopt="' + esc(c.id) + '" aria-label="采纳' + esc(c.name) + '的评论">采纳</button>'
+          ? '<button class="icon-btn icon-btn--adopt" type="button" data-adopt="' + esc(c.id) + '" aria-label="采纳' + esc(c.name) + '的评论" title="采纳">' + ((window.WishlistIcons && window.WishlistIcons.ICONS.adopt) || '') + '</button>'
           : '') +
-        '<button class="link-btn comment__delete" type="button" data-delete-comment="' + esc(c.id) + '" aria-label="删除' + esc(c.name) + '的评论">删除</button>' +
+        '<button class="icon-btn icon-btn--delete" type="button" data-delete-comment="' + esc(c.id) + '" aria-label="删除' + esc(c.name) + '的评论" title="删除">' + ((window.WishlistIcons && window.WishlistIcons.ICONS.del) || '') + '</button>' +
         '</span>';
     }
     var textHtml = c.withdrawn ? '该评论已撤回' : (c.text ? esc(c.text) : '<span class="comment__text--empty">（未写理由）</span>');
@@ -339,7 +352,7 @@
           (isOwner ? renderOwnerActions() : '') +
         '</section>' +
         '<footer class="detail-meta">' +
-          '<span class="card__meta" id="detailMeta">' + totalVotes() + ' 人参与 · ' + commentTotal() + ' 条评论</span>' +
+          '<span class="card__meta" id="detailMeta">' + metaHtml(totalVotes(), commentTotal()) + '</span>' +
           '<button class="link-btn" type="button" id="shareBtn" aria-label="分享卡片">' + shareIcon + '分享</button>' +
         '</footer>' +
       '</article>' +
@@ -381,7 +394,7 @@
 
     if (voteCaption) {
       if (isOwner) {
-        voteCaption.textContent = total + ' 人参与 · 主人视角';
+        voteCaption.textContent = total + ' 人参与';
       } else if (ended) {
         voteCaption.textContent = total + ' 人参与 · 投票已结束';
       } else if (state.voted) {
@@ -434,7 +447,7 @@
     var count = commentTotal();
     var detailMeta = root.querySelector('#detailMeta');
     var commentCountEl = root.querySelector('#commentCount');
-    if (detailMeta) detailMeta.textContent = totalVotes() + ' 人参与 · ' + count + ' 条评论';
+    if (detailMeta) detailMeta.innerHTML = metaHtml(totalVotes(), count);
     if (commentCountEl) commentCountEl.textContent = '· ' + count;
   }
 

@@ -519,11 +519,35 @@ button {
 }
 
 .card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--font-caption);
   font-weight: var(--font-weight-bold);
   color: var(--color-primary-deep);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* 02 v3.6：参与数 / 评论数 icon + 数字 */
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.meta-item__ic {
+  width: 12px;
+  height: 12px;
+}
+
+.meta-item__num {
+  line-height: 1;
+}
+
+.meta-dot {
+  color: var(--color-ink-4);
+  font-weight: var(--font-weight-regular);
 }
 
 .card__tags {
@@ -1108,6 +1132,60 @@ button {
 
 .link-btn:active {
   background: var(--color-primary-soft);
+}
+
+/* 02 v3.6：icon 按钮（纯 icon + aria-label，44px 热区）—— 主人态操作 / 评论操作 */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-primary-deep);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-btn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.icon-btn:active {
+  background: var(--color-primary-soft);
+}
+
+.icon-btn--delete {
+  color: var(--color-error);
+}
+
+.icon-btn--delete:active {
+  background: var(--color-bg-sunken);
+}
+
+/* 评论区操作（采纳 / 删除）相对更紧凑 */
+.comment__ops .icon-btn {
+  width: 40px;
+  height: 44px;
+}
+
+.comment__ops .icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.comment__ops .icon-btn--adopt {
+  color: var(--color-primary-deep);
+}
+
+.comment__ops .icon-btn--delete {
+  color: var(--color-ink-3);
 }
 
 /* 评论区 */

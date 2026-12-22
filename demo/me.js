@@ -58,7 +58,7 @@
       var lit = count >= medal.light_threshold;
       if (lit) litCount += 1;
 
-      var svg = window.WishlistMedals.medalSVG(medal, 52, lit);
+      var svg = window.WishlistMedals.medalSVG(medal, 72, lit);
       var progress = lit
         ? '<span class="medal-cell__tag is-done">已点亮</span>'
         : '<span class="medal-cell__tag">' + count + '/' + medal.light_threshold + '</span>';

@@ -93,7 +93,7 @@
     wallEl.innerHTML = litList.map(function (medal) {
       return '' +
         '<div class="medal-cell is-lit" role="button" tabindex="0" data-medal="' + medal.id + '" aria-label="查看勋章 ' + medal.name + ' 详情">' +
-          window.WishlistMedals.medalSVG(medal, 52, true) +
+          window.WishlistMedals.medalSVG(medal, 72, true) +
           '<span class="medal-cell__name">' + esc(medal.name) + '</span>' +
         '</div>';
     }).join('');

@@ -45,7 +45,10 @@
   function myCardHtml(card) {
     var ended = card.status === 'ended';
     var tags = (card.tags || []).map(function (tag) { return '<span class="tag">#' + esc(tag) + '</span>'; }).join('');
-    var meta = cardTotal(card) + ' 人参与 · ' + (card.comments || []).filter(function (c) { return !c.withdrawn; }).length + ' 条评论';
+    var total = cardTotal(card);
+    var comments = (card.comments || []).filter(function (c) { return !c.withdrawn; }).length;
+    /* 02 v3.6：参与数 icon + 数字 · 评论数 icon + 数字 */
+    var meta = window.WishlistIcons ? window.WishlistIcons.meta(total, comments) : (total + ' 人参与 · ' + comments + ' 条评论');
     var bEmpty = !card.b;
 
     return '' +
@@ -79,6 +82,15 @@
   var myCards = store.getMyCards();
   if (myCards.length) {
     feed.insertAdjacentHTML('afterbegin', myCards.map(myCardHtml).join(''));
+  }
+
+  /* 02 v3.6：把静态样本卡的「N 人参与 · N 条评论」文字统一转成 icon + 数字 */
+  if (window.WishlistIcons) {
+    $$('.card__meta').forEach(function (el) {
+      if (el.querySelector('.meta-item')) return; /* 已转换（我的卡片） */
+      var m = /(\d+)\s*人参与\s*·\s*(\d+)\s*条评论/.exec(el.textContent || '');
+      if (m) el.innerHTML = window.WishlistIcons.meta(m[1], m[2]);
+    });
   }
 
   function updateFeedMeta() {
