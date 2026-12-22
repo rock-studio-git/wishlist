@@ -44,6 +44,12 @@
   avatarEl.textContent = account.initial;
   nameEl.textContent = account.name;
 
+  /* v3.7：卡通盲盒 icon（看齐勋章风格） */
+  var boxIconAward = $('#boxIconAward');
+  if (boxIconAward && window.WishlistMedals) boxIconAward.innerHTML = window.WishlistMedals.boxSVG(20);
+  var boxIconPending = $('#boxIconPending');
+  if (boxIconPending && window.WishlistMedals) boxIconPending.innerHTML = window.WishlistMedals.boxSVG(20, 'pink');
+
   /* ---------- 勋章墙（主人态：已点亮 + 空槽 + 收集进度） ---------- */
 
   function renderMedalWall() {

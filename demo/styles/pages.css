@@ -506,7 +506,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
+  background: #E7F5EF;   /* v3.7：mint 浅托盘，呼应待打赏卡通盲盒 */
   color: var(--color-primary);
 }
 
@@ -709,8 +709,8 @@
 
 .owner-box-note__ic svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .owner-box-note strong {
@@ -845,7 +845,7 @@
 }
 
 .box-icon--alt {
-  background: var(--color-gold-soft);
+  background: #FDEBF2;   /* v3.7：pink 浅托盘，呼应待拆卡通盲盒 */
   color: var(--color-gold-deep);
 }
 
@@ -1055,11 +1055,11 @@
 /* ---------- M-06 评论区勋章位（02 12.14，v3.5） ---------- */
 
 .comment__medals {
+  flex: none;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 
 .comment__medals .medal {

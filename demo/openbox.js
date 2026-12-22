@@ -34,6 +34,10 @@
   var doneBtn = $('#doneBtn');
   var boxCountEl = $('#boxCount');
 
+  /* v3.7：卡通盲盒主视觉（看齐勋章风格） */
+  var artEl = $('#openboxArt');
+  if (artEl && Medals) artEl.innerHTML = Medals.boxSVG(120);
+
   function refreshIdle() {
     var count = store.getPendingBox();
     boxCountEl.textContent = '待拆盲盒 ×' + count;

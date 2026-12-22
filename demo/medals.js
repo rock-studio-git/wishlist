@@ -170,6 +170,25 @@
     return 'var(--color-rarity-common)';
   }
 
+  /* 卡通盲盒（02 v3.7）：马卡龙填充 + 黑五官，与勋章同风格；variant='pink' 为待拆 */
+  function boxSVG(size, variant) {
+    size = size || 24;
+    var pink = variant === 'pink';
+    var body = pink ? PALETTE.pink : PALETTE.mint;
+    var lid = pink ? '#E58AAE' : '#63C6A5';
+    var ribbon = PALETTE.lemon;
+    var ribbonDark = '#E4CD6B';
+    var inner =
+      '<rect x="26" y="52" width="76" height="54" rx="18" fill="' + body + '"/>' +
+      '<rect x="20" y="34" width="88" height="24" rx="12" fill="' + lid + '"/>' +
+      '<rect x="56" y="34" width="16" height="72" rx="6" fill="' + ribbon + '"/>' +
+      '<path d="M64 36 C 46 24 30 30 39 40 C 45 46 57 44 64 36 Z" fill="' + ribbon + '"/>' +
+      '<path d="M64 36 C 82 24 98 30 89 40 C 83 46 71 44 64 36 Z" fill="' + ribbon + '"/>' +
+      '<circle cx="64" cy="38" r="6" fill="' + ribbonDark + '"/>' +
+      eyes(52, 76, 74, 6, 8, false) + smile(64, 90, 7, true);
+    return '<svg class="blindbox" width="' + size + '" height="' + size + '" viewBox="0 0 128 128" role="img" aria-label="盲盒">' + inner + '</svg>';
+  }
+
   window.WishlistMedals = {
     MEDALS: MEDALS,
     RARITY_LABEL: RARITY_LABEL,
@@ -178,6 +197,7 @@
     allMedals: allMedals,
     nameHash: nameHash,
     litMedalsFor: litMedalsFor,
-    rarityColor: rarityColor
+    rarityColor: rarityColor,
+    boxSVG: boxSVG
   };
 })();

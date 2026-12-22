@@ -229,7 +229,8 @@
   function renderBoxNote() {
     if (!isOwner) return '';
     var box = store ? store.getBoxCount() : 0;
-    return '<p class="owner-box-note"><span class="owner-box-note__ic" aria-hidden="true">' + ((window.WishlistIcons && window.WishlistIcons.ICONS.adopt) || '') + '</span>可送盲盒 <strong>×' + box + '</strong>' + (box === 0 ? ' · 暂无盲盒可送' : '') + '</p>';
+    var boxIcon = (window.WishlistMedals && window.WishlistMedals.boxSVG) ? window.WishlistMedals.boxSVG(20) : '';
+    return '<p class="owner-box-note"><span class="owner-box-note__ic" aria-hidden="true">' + boxIcon + '</span>可送盲盒 <strong>×' + box + '</strong>' + (box === 0 ? ' · 暂无盲盒可送' : '') + '</p>';
   }
 
   function renderAdoptNote() {
@@ -247,7 +248,7 @@
     return '<div class="adopt-note"><strong>已采纳</strong><span>· 最终选择：' + esc(finalText) + '</span></div>';
   }
 
-  /* M-06：评论者勋章位（按账号名哈希稳定生成，与 P5 一致，16px ≤3 枚 +N） */
+  /* M-06：评论者勋章位（按账号名哈希稳定生成，与 P5 一致；v3.7 移到昵称右侧、放大 24px、≤3 枚 +N） */
   function commentMedalsHtml(name) {
     if (!window.WishlistMedals) return '';
     var lit = window.WishlistMedals.litMedalsFor(name);
@@ -255,10 +256,10 @@
     var shown = lit.slice(0, 3);
     var extra = lit.length - shown.length;
     var svgs = shown.map(function (m) {
-      return window.WishlistMedals.medalSVG(m, 16, true);
+      return window.WishlistMedals.medalSVG(m, 24, true);
     }).join('');
     var more = extra > 0 ? '<span class="comment__medals-more">+' + extra + '</span>' : '';
-    return '<div class="comment__medals" aria-label="' + esc(name) + ' 的勋章">' + svgs + more + '</div>';
+    return '<span class="comment__medals" aria-label="' + esc(name) + ' 的勋章">' + svgs + more + '</span>';
   }
 
   function renderComment(c) {
@@ -286,10 +287,10 @@
           '<div class="comment__who">' +
             '<div class="comment__line">' +
               '<span class="comment__name">' + esc(c.name) + '</span>' +
+              commentMedalsHtml(c.name) +
               voteBadge +
             '</div>' +
             '<span class="comment__time">' + esc(c.time) + '</span>' +
-            commentMedalsHtml(c.name) +
           '</div>' +
           adoptedBadge +
           withdrawBtn +
