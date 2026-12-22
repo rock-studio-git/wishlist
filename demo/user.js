@@ -76,27 +76,14 @@
 
   /* ---------- TA 的勋章墙（客人态：仅展示已点亮） ---------- */
 
-  /* 演示：按账号名哈希稳定生成「对方已点亮」的勋章集（确定性，同一个人每次一致） */
-  function nameHash(str) {
-    var h = 0;
-    for (var i = 0; i < str.length; i += 1) {
-      h = (h * 31 + str.charCodeAt(i)) >>> 0;
-    }
-    return h;
-  }
-
+  /* 对方已点亮勋章集：复用 medals.js 的 litMedalsFor（与 P2 评论区 M-06 一致，确定性） */
   function renderMedalWall() {
     var wallEl = $('#medalWall');
     if (!wallEl || !MEDALS.length) return;
 
-    var h = nameHash(name);
-    var litIds = {};
-    MEDALS.forEach(function (medal, idx) {
-      /* 约一半勋章点亮，具体哪些由名字决定，保证稳定 */
-      var bit = (h >> (idx % 16)) & 1;
-      if (bit) litIds[medal.id] = true;
-    });
-    var litList = MEDALS.filter(function (medal) { return litIds[medal.id]; });
+    var litList = (window.WishlistMedals && window.WishlistMedals.litMedalsFor)
+      ? window.WishlistMedals.litMedalsFor(name)
+      : [];
 
     if (!litList.length) {
       wallEl.innerHTML = '<p class="medal-wall__empty">TA 还没有点亮任何勋章</p>';
@@ -105,7 +92,7 @@
 
     wallEl.innerHTML = litList.map(function (medal) {
       return '' +
-        '<div class="medal-cell is-lit" role="img" aria-label="' + medal.name + '">' +
+        '<div class="medal-cell is-lit" role="button" tabindex="0" data-medal="' + medal.id + '" aria-label="查看勋章 ' + medal.name + ' 详情">' +
           window.WishlistMedals.medalSVG(medal, 52, true) +
           '<span class="medal-cell__name">' + esc(medal.name) + '</span>' +
         '</div>';
@@ -113,6 +100,42 @@
   }
 
   renderMedalWall();
+
+  /* ---------- P7 勋章详情弹层（02 12.14，客人态：仅已点亮，无持有数量） ---------- */
+
+  function openMedalDetail(medal) {
+    if (!medal) return;
+    $('#medalDialogArt').innerHTML = window.WishlistMedals.medalSVG(medal, 96, true);
+    $('#medalDialogName').textContent = medal.name;
+    var rarityEl = $('#medalDialogRarity');
+    rarityEl.textContent = '稀有度 · ' + (window.WishlistMedals.RARITY_LABEL[medal.rarity] || medal.rarity);
+    rarityEl.style.color = window.WishlistMedals.rarityColor(medal.rarity);
+    $('#medalDialogStatus').textContent = '已点亮 · TA 已收集达标';
+    $('#medalDialog').hidden = false;
+  }
+
+  function closeMedalDetail() {
+    $('#medalDialog').hidden = true;
+  }
+
+  var medalWallEl = $('#medalWall');
+  medalWallEl.addEventListener('click', function (event) {
+    var cell = event.target.closest ? event.target.closest('.medal-cell') : null;
+    if (!cell) return;
+    openMedalDetail(window.WishlistMedals.getMedal(cell.getAttribute('data-medal')));
+  });
+  medalWallEl.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    var cell = event.target.closest ? event.target.closest('.medal-cell') : null;
+    if (!cell) return;
+    event.preventDefault();
+    openMedalDetail(window.WishlistMedals.getMedal(cell.getAttribute('data-medal')));
+  });
+
+  $('#medalClose').addEventListener('click', closeMedalDetail);
+  document.querySelectorAll('[data-medal-close]').forEach(function (el) {
+    el.addEventListener('click', closeMedalDetail);
+  });
 
   /* ---------- TA 的卡片 ---------- */
 

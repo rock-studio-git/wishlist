@@ -64,7 +64,7 @@
         : '<span class="medal-cell__tag">' + count + '/' + medal.light_threshold + '</span>';
 
       return '' +
-        '<div class="medal-cell' + (lit ? ' is-lit' : '') + '" role="img" aria-label="' + medal.name + (lit ? '（已点亮）' : '（未点亮 ' + count + '/' + medal.light_threshold + '）') + '">' +
+        '<div class="medal-cell' + (lit ? ' is-lit' : '') + '" role="button" tabindex="0" data-medal="' + medal.id + '" aria-label="查看勋章 ' + medal.name + ' 详情">' +
           svg +
           '<span class="medal-cell__name">' + esc(medal.name) + '</span>' +
           progress +
@@ -76,6 +76,59 @@
   }
 
   renderMedalWall();
+
+  /* ---------- P7 勋章详情弹层（02 12.14，主人态：含持有数量 / 阈值 / 点亮状态） ---------- */
+
+  function openMedalDetail(medal) {
+    if (!medal) return;
+    var mine = store.getMyMedals();
+    var count = mine[medal.id] || 0;
+    var lit = count >= medal.light_threshold;
+
+    $('#medalDialogArt').innerHTML = window.WishlistMedals.medalSVG(medal, 96, lit);
+    $('#medalDialogName').textContent = medal.name;
+
+    var rarityEl = $('#medalDialogRarity');
+    rarityEl.textContent = '稀有度 · ' + (window.WishlistMedals.RARITY_LABEL[medal.rarity] || medal.rarity);
+    rarityEl.style.color = window.WishlistMedals.rarityColor(medal.rarity);
+
+    $('#medalDialogCount').textContent = '×' + count;
+    $('#medalDialogThreshold').textContent = count + ' / ' + medal.light_threshold;
+
+    var statusEl = $('#medalDialogStatus');
+    if (lit) {
+      statusEl.textContent = '已点亮 · 一经点亮永不失效';
+      statusEl.className = 'medal-dialog__status is-lit';
+    } else {
+      statusEl.textContent = '还差 ' + (medal.light_threshold - count) + ' 枚点亮';
+      statusEl.className = 'medal-dialog__status';
+    }
+
+    $('#medalDialog').hidden = false;
+  }
+
+  function closeMedalDetail() {
+    $('#medalDialog').hidden = true;
+  }
+
+  var medalWallEl = $('#medalWall');
+  medalWallEl.addEventListener('click', function (event) {
+    var cell = event.target.closest ? event.target.closest('.medal-cell') : null;
+    if (!cell) return;
+    openMedalDetail(window.WishlistMedals.getMedal(cell.getAttribute('data-medal')));
+  });
+  medalWallEl.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    var cell = event.target.closest ? event.target.closest('.medal-cell') : null;
+    if (!cell) return;
+    event.preventDefault();
+    openMedalDetail(window.WishlistMedals.getMedal(cell.getAttribute('data-medal')));
+  });
+
+  $('#medalClose').addEventListener('click', closeMedalDetail);
+  document.querySelectorAll('[data-medal-close]').forEach(function (el) {
+    el.addEventListener('click', closeMedalDetail);
+  });
 
   /* ---------- 我的发帖 + 盲盒池 ---------- */
 

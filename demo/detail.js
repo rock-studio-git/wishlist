@@ -234,6 +234,20 @@
     return '<div class="adopt-note"><strong>已采纳</strong><span>· 最终选择：' + esc(finalText) + '</span></div>';
   }
 
+  /* M-06：评论者勋章位（按账号名哈希稳定生成，与 P5 一致，16px ≤3 枚 +N） */
+  function commentMedalsHtml(name) {
+    if (!window.WishlistMedals) return '';
+    var lit = window.WishlistMedals.litMedalsFor(name);
+    if (!lit.length) return '';
+    var shown = lit.slice(0, 3);
+    var extra = lit.length - shown.length;
+    var svgs = shown.map(function (m) {
+      return window.WishlistMedals.medalSVG(m, 16, true);
+    }).join('');
+    var more = extra > 0 ? '<span class="comment__medals-more">+' + extra + '</span>' : '';
+    return '<div class="comment__medals" aria-label="' + esc(name) + ' 的勋章">' + svgs + more + '</div>';
+  }
+
   function renderComment(c) {
     var cls = 'comment' + (c.adopted ? ' comment--adopted' : '') + (c.withdrawn ? ' comment--withdrawn' : '');
     var voteBadge = c.withdrawn ? '' : '<span class="comment__vote comment__vote--' + c.vote + '">' + voteLabel(c.vote) + '</span>';
@@ -262,6 +276,7 @@
               voteBadge +
             '</div>' +
             '<span class="comment__time">' + esc(c.time) + '</span>' +
+            commentMedalsHtml(c.name) +
           '</div>' +
           adoptedBadge +
           withdrawBtn +

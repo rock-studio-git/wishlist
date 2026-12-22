@@ -60,6 +60,11 @@
   --color-gold-soft: #FBF1D8;
   --color-gold-deep: #795910;
 
+  /* ---------- 勋章稀有度三档（02 3.5 · v3.5 落地） ---------- */
+  --color-rarity-common: #B4784C;   /* 铜 · 常见 */
+  --color-rarity-rare: #8D9BAE;     /* 银 · 稀有 */
+  --color-rarity-legend: #C9962E;   /* 金 · 史诗（与 --color-gold 同值） */
+
   /* ---------- 字体（02 第四章 v3.0）：唯一字体 Noto Sans SC（思源黑体） ---------- */
   --font-family-base: "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-display: 24px;   /* 48rpx · 大标题：空态 / 结果 / 大数字 */

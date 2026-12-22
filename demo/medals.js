@@ -143,11 +143,41 @@
     return null;
   }
 
+  /* 按账号名哈希稳定生成「已点亮勋章集」（P2 评论区 M-06 与 P5 他人主页共用，保证一致） */
+  function nameHash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i += 1) {
+      h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+
+  /* 返回该名字已点亮的勋章数组（确定性，同一个人每次一致） */
+  function litMedalsFor(name) {
+    var h = nameHash(name);
+    var result = [];
+    MEDALS.forEach(function (medal, idx) {
+      var bit = (h >> (idx % 16)) & 1;
+      if (bit) result.push(medal);
+    });
+    return result;
+  }
+
+  /* 稀有度 → 对应 token（02 3.5：铜 / 银 / 金） */
+  function rarityColor(rarity) {
+    if (rarity === 'rare') return 'var(--color-rarity-rare)';
+    if (rarity === 'epic') return 'var(--color-rarity-legend)';
+    return 'var(--color-rarity-common)';
+  }
+
   window.WishlistMedals = {
     MEDALS: MEDALS,
     RARITY_LABEL: RARITY_LABEL,
     medalSVG: medalSVG,
     getMedal: getMedal,
-    allMedals: allMedals
+    allMedals: allMedals,
+    nameHash: nameHash,
+    litMedalsFor: litMedalsFor,
+    rarityColor: rarityColor
   };
 })();

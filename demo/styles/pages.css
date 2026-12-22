@@ -988,3 +988,125 @@
     display: none;
   }
 }
+
+/* ---------- P7 勋章详情弹层（02 12.14，v3.5） ---------- */
+
+.medal-cell[role="button"] {
+  cursor: pointer;
+}
+
+.medal-cell[role="button"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.medal-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 44px;
+}
+
+.medal-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-sunken);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.medal-dialog__close:active {
+  opacity: 0.8;
+}
+
+.medal-dialog__close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.medal-dialog__art {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.medal-dialog__art .medal {
+  filter: drop-shadow(0 4px 10px rgba(31, 37, 33, 0.12));
+}
+
+.medal-dialog__name {
+  margin: 0;
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink-1);
+}
+
+.medal-dialog__rarity {
+  margin-top: var(--space-2);
+  font-size: var(--font-sub);
+  font-weight: var(--font-weight-bold);
+}
+
+.medal-dialog__stats {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.medal-dialog__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.medal-dialog__stat-label {
+  font-size: var(--font-caption);
+  color: var(--color-ink-3);
+}
+
+.medal-dialog__stat-value {
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink-1);
+}
+
+.medal-dialog__status {
+  margin: var(--space-5) 0 0;
+  font-size: var(--font-sub);
+  color: var(--color-ink-3);
+}
+
+.medal-dialog__status.is-lit {
+  color: var(--color-gold-deep);
+}
+
+/* ---------- M-06 评论区勋章位（02 12.14，v3.5） ---------- */
+
+.comment__medals {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.comment__medals .medal {
+  display: block;
+}
+
+.comment__medals-more {
+  font-size: var(--font-caption);
+  color: var(--color-ink-3);
+  margin-left: 2px;
+  line-height: 1;
+}

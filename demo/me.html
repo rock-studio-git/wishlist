@@ -140,6 +140,30 @@
         </button>
       </nav>
 
+      <!-- P7 勋章详情弹层（02 12.14，主人态：含持有数量 / 阈值 / 点亮状态） -->
+      <div class="dialog medal-dialog" id="medalDialog" role="dialog" aria-modal="true" aria-label="勋章详情" hidden>
+        <div class="dialog__mask" data-medal-close></div>
+        <div class="dialog__panel medal-dialog__panel">
+          <button class="medal-dialog__close" type="button" id="medalClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div class="medal-dialog__art" id="medalDialogArt"></div>
+          <h2 class="medal-dialog__name" id="medalDialogName"></h2>
+          <span class="medal-dialog__rarity" id="medalDialogRarity"></span>
+          <div class="medal-dialog__stats">
+            <div class="medal-dialog__stat">
+              <span class="medal-dialog__stat-label">持有数量</span>
+              <span class="medal-dialog__stat-value" id="medalDialogCount"></span>
+            </div>
+            <div class="medal-dialog__stat">
+              <span class="medal-dialog__stat-label">点亮阈值</span>
+              <span class="medal-dialog__stat-value" id="medalDialogThreshold"></span>
+            </div>
+          </div>
+          <p class="medal-dialog__status" id="medalDialogStatus"></p>
+        </div>
+      </div>
+
       <!-- Toast -->
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
