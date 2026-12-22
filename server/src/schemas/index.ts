@@ -1,0 +1,31 @@
+import { z } from 'zod';
+
+/* 请求体 zod 校验（03 5.2 各接口入参） */
+
+const tagsSchema = z.array(z.string().min(1).max(12)).max(3).optional();
+const imagesSchema = z.array(z.string().url()).max(3).optional();
+
+export const createFeedSchema = z.object({
+  title: z.string().trim().max(60).optional(),
+  option_a: z.string().trim().min(1, '选项 A 不能为空').max(40),
+  option_b: z.string().trim().max(40).optional(),
+  tags: tagsSchema,
+  images: imagesSchema,
+});
+
+export const updateFeedSchema = z.object({
+  title: z.string().trim().max(60).optional(),
+  option_a: z.string().trim().min(1).max(40).optional(),
+  option_b: z.string().trim().max(40).optional(),
+  tags: tagsSchema,
+  images: imagesSchema,
+});
+
+export const voteSchema = z.object({
+  vote: z.enum(['a', 'b', 'none']),
+  text: z.string().trim().max(300).optional(),
+});
+
+export const adoptSchema = z.object({
+  comment_id: z.string().min(1),
+});
