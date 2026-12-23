@@ -5,7 +5,7 @@
 
 export type Rarity = 'common' | 'rare' | 'epic';
 export type FeedStatus = 'ongoing' | 'ended';
-export type EndType = 'adopted' | 'timeout';
+export type EndType = 'adopted' | 'timeout' | 'fill';
 export type VoteOption = 'a' | 'b' | 'none';
 export type CommentStatus = 'normal' | 'withdrawn' | 'deleted';
 
@@ -37,6 +37,7 @@ export interface Feed {
   created_at: number;
   expire_at: number;
   ended_at: number | null;
+  final_vote: VoteOption | null;
 }
 
 export interface Comment {

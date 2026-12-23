@@ -249,8 +249,8 @@ function run() {
     'INSERT INTO medal (medal_id, name, rarity, drop_rate, light_threshold, image) VALUES (?, ?, ?, ?, ?, NULL)',
   );
   const insertFeed = database.prepare(
-    `INSERT INTO feed (feed_id, owner_id, title, option_a, option_b, images, tags, status, end_type, vote_a, vote_b, vote_none, vote_count, reason_count, created_at, expire_at, ended_at)
-     VALUES (@feed_id, @owner_id, @title, @option_a, @option_b, NULL, @tags, @status, @end_type, @vote_a, @vote_b, @vote_none, @vote_count, @reason_count, @created_at, @expire_at, @ended_at)`,
+    `INSERT INTO feed (feed_id, owner_id, title, option_a, option_b, images, tags, status, end_type, vote_a, vote_b, vote_none, vote_count, reason_count, created_at, expire_at, ended_at, final_vote)
+     VALUES (@feed_id, @owner_id, @title, @option_a, @option_b, NULL, @tags, @status, @end_type, @vote_a, @vote_b, @vote_none, @vote_count, @reason_count, @created_at, @expire_at, @ended_at, @final_vote)`,
   );
   const insertComment = database.prepare(
     'INSERT INTO comment (comment_id, feed_id, author_id, vote, text, status, is_adopted, created_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)',
@@ -281,6 +281,11 @@ function run() {
     const voteNone = comments.filter((c) => c.vote === 'none').length;
     const reasonCount = comments.filter((c) => c.text && c.text.trim()).length;
 
+    const finalVote =
+      card.end_type === 'adopted' && card.adopted_author
+        ? card.comments.find((c) => c.author === card.adopted_author)?.vote ?? null
+        : null;
+
     insertFeed.run({
       feed_id: card.feed_id,
       owner_id: card.owner,
@@ -298,6 +303,7 @@ function run() {
       created_at: createdAt,
       expire_at: createdAt + 259200,
       ended_at: card.status === 'ended' ? createdAt + Math.floor(card.ago / 2) : null,
+      final_vote: finalVote,
     });
 
     boxDelta[card.owner] = (boxDelta[card.owner] ?? 0) + 1; // 发帖 → 待打赏 +1

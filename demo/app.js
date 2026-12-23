@@ -4,8 +4,8 @@
   var $ = function (sel, scope) { return (scope || document).querySelector(sel); };
   var $$ = function (sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); };
 
-  var store = window.WishlistStore;
-  var account = store ? store.getAccount() : null;
+  var api = window.WishlistApi;
+  var account = api.getAccount();
 
   /* P0 领取校验（PRD 2.1：未领取 → 先到 P0） */
   if (!account) {
@@ -13,7 +13,6 @@
     return;
   }
 
-  var page = $('#page');
   var feed = $('#feed');
   var feedEnd = $('#feedEnd');
   var empty = $('#empty');
@@ -27,36 +26,30 @@
     });
   }
 
-  function cardTotal(card) {
-    var v = card.votes || {};
-    return (v.a || 0) + (v.b || 0) + (v.none || 0);
-  }
-
   function mediaHtml(images) {
     if (!images || !images.length) return '';
     if (images.length === 1) {
-      return '<div class="media media--single"><img src="' + esc(images[0].src) + '" alt="' + esc(images[0].alt) + '" width="800" height="600"></div>';
+      return '<div class="media media--single"><img src="' + esc(images[0].src) + '" alt="' + esc(images[0].alt) + '" width="800" height="600" loading="lazy"></div>';
     }
     return '<div class="media media--grid">' + images.map(function (img) {
-      return '<img src="' + esc(img.src) + '" alt="' + esc(img.alt) + '" width="300" height="300">';
+      return '<img src="' + esc(img.src) + '" alt="' + esc(img.alt) + '" width="300" height="300" loading="lazy">';
     }).join('') + '</div>';
   }
 
-  function myCardHtml(card) {
+  function cardHtml(card) {
     var ended = card.status === 'ended';
+    var mine = card.owner_id === account.user_id;
     var tags = (card.tags || []).map(function (tag) { return '<span class="tag">#' + esc(tag) + '</span>'; }).join('');
-    var total = cardTotal(card);
-    var comments = (card.comments || []).filter(function (c) { return !c.withdrawn; }).length;
     /* 02 v3.6：参与数 icon + 数字 · 评论数 icon + 数字 */
-    var meta = window.WishlistIcons ? window.WishlistIcons.meta(total, comments) : (total + ' 人参与 · ' + comments + ' 条评论');
-    var bEmpty = !card.b;
+    var meta = window.WishlistIcons ? window.WishlistIcons.meta(card.vote_count, card.reason_count) : (card.vote_count + ' 人参与 · ' + card.reason_count + ' 条评论');
+    var bEmpty = !card.options.b;
 
     return '' +
-      '<article class="card" role="button" tabindex="0" data-id="' + esc(card.id) + '" data-mine="true">' +
+      '<article class="card" role="button" tabindex="0" data-id="' + esc(card.id) + '"' + (mine ? ' data-mine="true"' : '') + '>' +
         '<header class="card__head">' +
-          '<span class="avatar" style="background:var(--color-avatar-' + account.color + ')" aria-hidden="true">' + esc(account.initial) + '</span>' +
+          '<span class="avatar" style="background:var(--color-avatar-' + card.color + ')" aria-hidden="true">' + esc(card.initial) + '</span>' +
           '<div class="card__who">' +
-            '<div class="card__line"><span class="card__name">' + esc(account.name) + '</span></div>' +
+            '<div class="card__line"><span class="card__name">' + esc(card.author) + '</span></div>' +
             '<span class="card__time">' + esc(card.time || '刚刚') + '</span>' +
           '</div>' +
           '<span class="badge ' + (ended ? 'badge--ended' : 'badge--ongoing') + '">' + (ended ? '已结束' : '进行中') + '</span>' +
@@ -65,8 +58,8 @@
           (card.title ? '<h3 class="card__title">' + esc(card.title) + '</h3>' : '') +
           mediaHtml(card.images) +
           '<div class="opts">' +
-            '<div class="opt opt--a"><span class="opt__badge" aria-hidden="true">A</span><span class="opt__text">' + esc(card.a) + '</span></div>' +
-            '<div class="opt opt--b"><span class="opt__badge" aria-hidden="true">B</span><span class="opt__text' + (bEmpty ? ' opt__text--empty' : '') + '">' + esc(bEmpty ? '等评论者补充' : card.b) + '</span></div>' +
+            '<div class="opt opt--a"><span class="opt__badge" aria-hidden="true">A</span><span class="opt__text">' + esc(card.options.a) + '</span></div>' +
+            '<div class="opt opt--b"><span class="opt__badge" aria-hidden="true">B</span><span class="opt__text' + (bEmpty ? ' opt__text--empty' : '') + '">' + esc(bEmpty ? '等评论者补充' : card.options.b) + '</span></div>' +
           '</div>' +
           (ended ? '<div class="card__note"><strong>已解决</strong><span>· 卡片已结束，仅可查看</span></div>' : '') +
         '</div>' +
@@ -77,32 +70,26 @@
       '</article>';
   }
 
-  /* ---------- 1. 我的卡片置顶（时间线倒序 + P3 新发布） ---------- */
-
-  var myCards = store.getMyCards();
-  if (myCards.length) {
-    feed.insertAdjacentHTML('afterbegin', myCards.map(myCardHtml).join(''));
-  }
-
-  /* 02 v3.6：把静态样本卡的「N 人参与 · N 条评论」文字统一转成 icon + 数字 */
-  if (window.WishlistIcons) {
-    $$('.card__meta').forEach(function (el) {
-      if (el.querySelector('.meta-item')) return; /* 已转换（我的卡片） */
-      var m = /(\d+)\s*人参与\s*·\s*(\d+)\s*条评论/.exec(el.textContent || '');
-      if (m) el.innerHTML = window.WishlistIcons.meta(m[1], m[2]);
-    });
-  }
-
   function updateFeedMeta() {
-    var hasCards = $$('.card').some(function (card) { return !card.hidden; });
+    var hasCards = $$('.card', feed).length > 0;
     feed.classList.toggle('is-hidden', !hasCards);
     feedEnd.hidden = !hasCards;
     empty.classList.toggle('is-show', !hasCards);
   }
 
-  updateFeedMeta();
+  /* ---------- 加载广场（真实接口） ---------- */
 
-  /* ---------- 2. Toast（6.10） ---------- */
+  function renderCards(list) {
+    feed.innerHTML = list.map(cardHtml).join('');
+    updateFeedMeta();
+  }
+
+  api.listFeeds().then(renderCards).catch(function (err) {
+    showToast(err.message || '广场加载失败');
+    renderCards([]);
+  });
+
+  /* ---------- Toast（6.10） ---------- */
 
   var toastTimer = null;
 
@@ -116,7 +103,7 @@
     }, 1800);
   }
 
-  /* ---------- 3. 卡片 → P2 卡片详情 ---------- */
+  /* ---------- 卡片 → P2 卡片详情 ---------- */
 
   function openDetail(id) {
     window.location.href = 'detail.html?id=' + encodeURIComponent(id || '1');
@@ -135,7 +122,7 @@
     openDetail(card.dataset.id);
   });
 
-  /* ---------- 4. 入口：FAB / 空态按钮 → P3 发布；TabBar ←→ P1 / P4 ---------- */
+  /* ---------- 入口：FAB / 空态按钮 → P3 发布；TabBar ←→ P1 / P4 ---------- */
 
   var fab = $('#fabPublish');
   if (fab) {
@@ -157,6 +144,7 @@
       if (nav === 'me') {
         window.location.href = 'me.html';
       } else if (nav === 'plaza') {
+        var page = $('#page');
         if (page && page.scrollTo) page.scrollTo({ top: 0, behavior: 'smooth' });
         else if (page) page.scrollTop = 0;
       }
@@ -169,9 +157,9 @@
     });
   });
 
-  /* ---------- 5. 跨页提示（发布成功 / 删除卡片等） ---------- */
+  /* ---------- 跨页提示（发布成功 / 删除卡片等） ---------- */
 
-  var flash = store.takeFlash();
+  var flash = api.takeFlash();
   if (flash) {
     window.setTimeout(function () { showToast(flash); }, 180);
   }

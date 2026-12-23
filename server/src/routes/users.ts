@@ -3,6 +3,7 @@ import { accountRepository } from '../repositories/account.js';
 import { feedRepository } from '../repositories/feed.js';
 import { getMe } from '../services/authService.js';
 import { getMyMedals, getUserMedals } from '../services/medalService.js';
+import { getUserProfile } from '../services/feedService.js';
 import { requireAuth, type AuthRequest } from '../middleware/auth.js';
 import { AppError, ErrorCode } from '../errors.js';
 
@@ -41,4 +42,11 @@ usersRouter.get('/:id/medals', (req, res) => {
   const account = accountRepository.findById(req.params.id);
   if (!account) throw new AppError(ErrorCode.USER_NOT_FOUND, '用户不存在', 404);
   res.json({ data: getUserMedals(account.user_id) });
+});
+
+/** GET /api/users/:id/feeds —— 他人发帖列表（P5 他人主页「TA 的卡片」） */
+usersRouter.get('/:id/feeds', (req, res) => {
+  const account = accountRepository.findById(req.params.id);
+  if (!account) throw new AppError(ErrorCode.USER_NOT_FOUND, '用户不存在', 404);
+  res.json({ data: getUserProfile(account.user_id) });
 });

@@ -2,18 +2,17 @@
   'use strict';
 
   /* ============================================================
-     P4 我的（主人态，v3.2，02 12.10）
+     P4 我的（主人态，v3.2 → 第 10 步接真实接口）
      - 身份卡：当前测试账号（P0 领取结果）
-     - 待打赏盲盒池：进行中的我的卡片数（发 1 帖 +1 / 采纳 -1）
-     - 勋章墙：占位图（勋章模块暂搁置，02 12.13）
-     - 我的发帖：来自本地「我的卡片」，点击进入 P2 主人态
+     - 待打赏 / 待拆盲盒池：api.getMyBox
+     - 勋章墙：api.getMyMedals（含收集进度 / 点亮状态）
+     - 我的发帖：api.getUserFeeds(自己)
      ============================================================ */
 
-  var store = window.WishlistStore;
-  var MEDALS = (window.WishlistMedals && window.WishlistMedals.MEDALS) || [];
+  var api = window.WishlistApi;
   var $ = function (sel) { return document.querySelector(sel); };
 
-  var account = store.getAccount();
+  var account = api.getAccount();
   if (!account) {
     window.location.replace('claim.html');
     return;
@@ -52,22 +51,23 @@
 
   /* ---------- 勋章墙（主人态：已点亮 + 空槽 + 收集进度） ---------- */
 
+  var myMedals = []; // 后端 getMyMedals 结果（含 count / lit / light_threshold）
+
   function renderMedalWall() {
     var wallEl = $('#medalWall');
-    if (!wallEl || !MEDALS.length) return;
+    if (!wallEl) return;
 
-    var mine = store.getMyMedals();
     var litCount = 0;
-
-    wallEl.innerHTML = MEDALS.map(function (medal) {
-      var count = mine[medal.id] || 0;
-      var lit = count >= medal.light_threshold;
+    wallEl.innerHTML = myMedals.map(function (item) {
+      var medal = window.WishlistMedals.getMedal(item.medal_id);
+      if (!medal) return '';
+      var lit = item.lit;
       if (lit) litCount += 1;
 
       var svg = window.WishlistMedals.medalSVG(medal, 72, lit);
       var progress = lit
         ? '<span class="medal-cell__tag is-done">已点亮</span>'
-        : '<span class="medal-cell__tag">' + count + '/' + medal.light_threshold + '</span>';
+        : '<span class="medal-cell__tag">' + item.count + '/' + item.light_threshold + '</span>';
 
       return '' +
         '<div class="medal-cell' + (lit ? ' is-lit' : '') + '" role="button" tabindex="0" data-medal="' + medal.id + '" aria-label="查看勋章 ' + medal.name + ' 详情">' +
@@ -77,19 +77,21 @@
         '</div>';
     }).join('');
 
-    $('#litCount').textContent = litCount;
-    $('#totalCount').textContent = MEDALS.length;
+    var litCountEl = $('#litCount');
+    var totalCountEl = $('#totalCount');
+    if (litCountEl) litCountEl.textContent = litCount;
+    if (totalCountEl) totalCountEl.textContent = myMedals.length;
   }
 
-  renderMedalWall();
-
-  /* ---------- P7 勋章详情弹层（02 12.14，主人态：含持有数量 / 阈值 / 点亮状态） ---------- */
+  /* ---------- P7 勋章详情弹层（主人态：含持有数量 / 阈值 / 点亮状态） ---------- */
 
   function openMedalDetail(medal) {
     if (!medal) return;
-    var mine = store.getMyMedals();
-    var count = mine[medal.id] || 0;
-    var lit = count >= medal.light_threshold;
+    var item = null;
+    myMedals.forEach(function (m) { if (m.medal_id === medal.id) item = m; });
+    var count = item ? item.count : 0;
+    var threshold = item ? item.light_threshold : medal.light_threshold;
+    var lit = item ? item.lit : (count >= threshold);
 
     $('#medalDialogArt').innerHTML = window.WishlistMedals.medalSVG(medal, 96, lit);
     $('#medalDialogName').textContent = medal.name;
@@ -99,14 +101,14 @@
     rarityEl.style.color = window.WishlistMedals.rarityColor(medal.rarity);
 
     $('#medalDialogCount').textContent = '×' + count;
-    $('#medalDialogThreshold').textContent = count + ' / ' + medal.light_threshold;
+    $('#medalDialogThreshold').textContent = count + ' / ' + threshold;
 
     var statusEl = $('#medalDialogStatus');
     if (lit) {
       statusEl.textContent = '已点亮 · 一经点亮永不失效';
       statusEl.className = 'medal-dialog__status is-lit';
     } else {
-      statusEl.textContent = '还差 ' + (medal.light_threshold - count) + ' 枚点亮';
+      statusEl.textContent = '还差 ' + (threshold - count) + ' 枚点亮';
       statusEl.className = 'medal-dialog__status';
     }
 
@@ -136,23 +138,24 @@
     el.addEventListener('click', closeMedalDetail);
   });
 
-  /* ---------- 我的发帖 + 盲盒池 ---------- */
+  /* ---------- 盲盒池 ---------- */
 
-  var cards = store.getMyCards();
-  /* v3.3：待打赏盲盒 = 累计发帖数 - 已采纳数（store.getBoxCount，PRD 2.4-G） */
-  var boxCount = store.getBoxCount();
-  var boxCountEl = $('#boxCount');
-  boxCountEl.textContent = '×' + boxCount;
-  boxCountEl.classList.toggle('box-row__count--zero', boxCount === 0);
-  $('#postCount').textContent = cards.length;
+  function renderBox(box) {
+    var boxCount = box.box_count || 0;
+    var boxCountEl = $('#boxCount');
+    if (boxCountEl) {
+      boxCountEl.textContent = '×' + boxCount;
+      boxCountEl.classList.toggle('box-row__count--zero', boxCount === 0);
+    }
 
-  /* v3.4：待拆盲盒（被采纳后 +1）入口 */
-  var pendingCount = store.getPendingBox();
-  var pendingEl = $('#pendingBoxCount');
-  if (pendingEl) {
-    pendingEl.textContent = '×' + pendingCount;
-    pendingEl.classList.toggle('box-row__count--zero', pendingCount === 0);
+    var pendingCount = box.pending_count || 0;
+    var pendingEl = $('#pendingBoxCount');
+    if (pendingEl) {
+      pendingEl.textContent = '×' + pendingCount;
+      pendingEl.classList.toggle('box-row__count--zero', pendingCount === 0);
+    }
   }
+
   var openBoxRow = $('#openBoxRow');
   if (openBoxRow) {
     openBoxRow.addEventListener('click', function () {
@@ -160,31 +163,31 @@
     });
   }
 
-  function cardTotal(card) {
-    var v = card.votes || {};
-    return (v.a || 0) + (v.b || 0) + (v.none || 0);
-  }
-
-  function cardCommentCount(card) {
-    return (card.comments || []).filter(function (c) { return !c.withdrawn; }).length;
-  }
+  /* ---------- 我的发帖 ---------- */
 
   var arrow = '<svg class="mini-item__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
-  var postsEl = $('#myPosts');
-  if (!cards.length) {
-    postsEl.innerHTML = '' +
-      '<div class="mini-empty">' +
-        '<p class="mini-empty__text">还没发布过卡片</p>' +
-        '<button class="btn btn--soft" type="button" id="goPublish">去发布</button>' +
-      '</div>';
-  } else {
+  function renderPosts(cards) {
+    var postsEl = $('#myPosts');
+    var postCountEl = $('#postCount');
+    if (postCountEl) postCountEl.textContent = cards.length;
+
+    if (!postsEl) return;
+    if (!cards.length) {
+      postsEl.innerHTML = '' +
+        '<div class="mini-empty">' +
+          '<p class="mini-empty__text">还没发布过卡片</p>' +
+          '<button class="btn btn--soft" type="button" id="goPublish">去发布</button>' +
+        '</div>';
+      return;
+    }
+
     postsEl.innerHTML = '<div class="mini-list">' + cards.map(function (card) {
       var ended = card.status === 'ended';
       var title = card.title
         ? '<span class="mini-item__title">' + esc(card.title) + '</span>'
         : '<span class="mini-item__title mini-item__title--empty">（未填标题）</span>';
-      var meta = cardTotal(card) + ' 人参与 · ' + cardCommentCount(card) + ' 条评论 · ' + (card.time || '');
+      var meta = (card.vote_count || 0) + ' 人参与 · ' + (card.reason_count || 0) + ' 条评论 · ' + (card.time || '');
       return '' +
         '<button class="mini-item" type="button" data-id="' + esc(card.id) + '">' +
           '<span class="mini-item__main">' +
@@ -197,18 +200,21 @@
     }).join('') + '</div>';
   }
 
-  postsEl.addEventListener('click', function (event) {
-    var target = event.target;
-    if (!target.closest) return;
-    if (target.closest('#goPublish')) {
-      window.location.href = 'publish.html';
-      return;
-    }
-    var item = target.closest('.mini-item');
-    if (item) {
-      window.location.href = 'detail.html?id=' + encodeURIComponent(item.getAttribute('data-id'));
-    }
-  });
+  var postsEl = $('#myPosts');
+  if (postsEl) {
+    postsEl.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!target.closest) return;
+      if (target.closest('#goPublish')) {
+        window.location.href = 'publish.html';
+        return;
+      }
+      var item = target.closest('.mini-item');
+      if (item) {
+        window.location.href = 'detail.html?id=' + encodeURIComponent(item.getAttribute('data-id'));
+      }
+    });
+  }
 
   /* ---------- TabBar / 胶囊 ---------- */
 
@@ -222,4 +228,21 @@
   document.querySelectorAll('[data-toast]').forEach(function (el) {
     el.addEventListener('click', function () { showToast(el.dataset.toast); });
   });
+
+  /* ---------- 初始化 ---------- */
+
+  function init() {
+    api.getMyMedals().then(function (list) {
+      myMedals = list || [];
+      renderMedalWall();
+    }).catch(function () { renderMedalWall(); });
+
+    api.getMyBox().then(renderBox).catch(function () { renderBox({ box_count: 0, pending_count: 0 }); });
+
+    api.getUserFeeds(account.user_id).then(function (list) {
+      renderPosts(list || []);
+    }).catch(function () { renderPosts([]); });
+  }
+
+  init();
 })();

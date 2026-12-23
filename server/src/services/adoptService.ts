@@ -28,7 +28,7 @@ export function adopt(ownerId: string, feedId: string, commentId: string) {
   const now = Math.floor(Date.now() / 1000);
   const tx = getDb().transaction(() => {
     commentRepository.update(commentId, { is_adopted: 1 });
-    feedRepository.update(feedId, { status: 'ended', end_type: 'adopted', ended_at: now });
+    feedRepository.update(feedId, { status: 'ended', end_type: 'adopted', ended_at: now, final_vote: comment.vote });
     boxRepository.increment(ownerId, -1); // 主人待打赏 -1
     boxRepository.incrementPending(comment.author_id, 1); // 被采纳者待拆 +1
   });

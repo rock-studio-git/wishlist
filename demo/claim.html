@@ -89,11 +89,12 @@
     </div>
   </div>
 
-  <script src="store.js"></script>
+  <script src="api.js"></script>
   <script>
     (function () {
       'use strict';
 
+      var api = window.WishlistApi;
       var btn = document.getElementById('claimBtn');
       var toast = document.getElementById('toast');
       var timer = null;
@@ -107,7 +108,7 @@
       }
 
       /* 已领取：直接进入广场（PRD 2.1-I） */
-      if (window.WishlistStore.getAccount()) {
+      if (api.getAccount()) {
         window.location.replace('index.html');
         return;
       }
@@ -118,18 +119,18 @@
 
       btn.addEventListener('click', function () {
         if (btn.disabled) return;
-        var account = window.WishlistStore.claimAccount();
-        if (!account) {
-          showToast('测试账号已被领完，请稍后再试');
-          return;
-        }
-        /* 首访预置：几枚已点亮勋章 + 1 个待拆盲盒，便于 demo 直接看效果 */
-        if (window.WishlistStore.seedMedals) { window.WishlistStore.seedMedals(); }
         btn.disabled = true;
-        btn.textContent = '已领取：' + account.name + '，正在进入…';
-        window.setTimeout(function () {
-          window.location.href = 'index.html';
-        }, 600);
+        btn.textContent = '领取中…';
+        api.claim().then(function (account) {
+          btn.textContent = '已领取：' + account.name + '，正在进入…';
+          window.setTimeout(function () {
+            window.location.href = 'index.html';
+          }, 400);
+        }).catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = '领取测试账号';
+          showToast(err.message || '领取失败，请重试');
+        });
       });
     })();
   </script>

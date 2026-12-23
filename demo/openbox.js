@@ -2,16 +2,16 @@
   'use strict';
 
   /* ============================================================
-     P6 拆盲盒（客人态，v3.4）
-     - 待拆盲盒（被采纳后 +1）→ 点击拆开 → 按 drop_rate 权重随机开出一枚勋章
-     - 开出后记入已收集 user_medal；数量达标自动点亮勋章墙
+     P6 拆盲盒（客人态，v3.4 → 第 10 步接真实接口）
+     - 待拆盲盒（被采纳后 +1）→ 点击拆开 → 后端按 drop_rate 权重开勋章
+     - 开出后记入已收集；数量达标自动点亮勋章墙
      ============================================================ */
 
-  var store = window.WishlistStore;
+  var api = window.WishlistApi;
   var Medals = window.WishlistMedals;
   var $ = function (sel) { return document.querySelector(sel); };
 
-  var account = store.getAccount();
+  var account = api.getAccount();
   if (!account) {
     window.location.replace('claim.html');
     return;
@@ -39,17 +39,19 @@
   if (artEl && Medals) artEl.innerHTML = Medals.boxSVG(120);
 
   function refreshIdle() {
-    var count = store.getPendingBox();
-    boxCountEl.textContent = '待拆盲盒 ×' + count;
-    openBtn.disabled = count <= 0;
-    if (count <= 0) {
+    api.getMyBox().then(function (box) {
+      var count = box.pending_count || 0;
+      boxCountEl.textContent = '待拆盲盒 ×' + count;
+      openBtn.disabled = count <= 0;
+      openBtn.textContent = count <= 0 ? '暂无盲盒可拆' : '拆开盲盒';
+    }).catch(function () {
+      boxCountEl.textContent = '待拆盲盒 ×0';
+      openBtn.disabled = true;
       openBtn.textContent = '暂无盲盒可拆';
-    } else {
-      openBtn.textContent = '拆开盲盒';
-    }
+    });
   }
 
-  function showResult(medal) {
+  function showResult(medal, backendMedal, item) {
     if (!medal) return;
     $('#resultMedal').innerHTML = Medals.medalSVG(medal, 96, true);
     $('#resultName').textContent = medal.name;
@@ -57,27 +59,44 @@
     stateIdle.hidden = true;
     stateResult.hidden = false;
 
-    var mine = store.getMyMedals();
-    var count = mine[medal.id] || 0;
-    if (count >= medal.light_threshold) {
+    var count = item ? item.count : 0;
+    var threshold = item ? item.light_threshold : backendMedal.light_threshold;
+    if (count >= threshold) {
       $('#resultLabel').textContent = '开出勋章 · 已点亮！';
     } else {
-      $('#resultLabel').textContent = '开出勋章 · 还差 ' + (medal.light_threshold - count) + ' 枚点亮';
+      $('#resultLabel').textContent = '开出勋章 · 还差 ' + (threshold - count) + ' 枚点亮';
     }
   }
 
   function doOpen() {
-    if (store.getPendingBox() <= 0) {
-      showToast('暂无盲盒可拆，先去认真评论被采纳吧');
-      return;
-    }
-    var medal = store.openBox(Medals.MEDALS);
-    if (!medal) {
-      showToast('勋章库未配置，请稍后再试');
-      return;
-    }
-    showResult(medal);
-    refreshIdle();
+    openBtn.disabled = true;
+    api.getMyBox().then(function (box) {
+      if ((box.pending_count || 0) <= 0) {
+        openBtn.disabled = false;
+        showToast('暂无盲盒可拆，先去认真评论被采纳吧');
+        return null;
+      }
+      return api.openBox();
+    }).then(function (res) {
+      if (!res) return;
+      var medalId = res.medal.medal_id;
+      var frontendMedal = Medals.getMedal(medalId);
+      if (!frontendMedal) {
+        showToast('勋章库未配置，请稍后再试');
+        refreshIdle();
+        return;
+      }
+      return api.getMyMedals().then(function (list) {
+        var item = null;
+        list.forEach(function (m) { if (m.medal_id === medalId) item = m; });
+        showResult(frontendMedal, res.medal, item);
+        refreshIdle();
+      });
+    }).catch(function (err) {
+      openBtn.disabled = false;
+      showToast(err.message || '拆盒失败');
+      refreshIdle();
+    });
   }
 
   openBtn.addEventListener('click', doOpen);

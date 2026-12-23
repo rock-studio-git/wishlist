@@ -2,51 +2,21 @@
   'use strict';
 
   /* ============================================================
-     P5 他人主页（客人态，v3.2，02 12.11）
-     - 入口：P2 客人态卡片头部的作者头像 / 姓名
-     - 展示：头像 + 注册名 / TA 的勋章墙（占位图）/ TA 发布的卡片
-     - 无国籍、无 TabBar、无 FAB
+     P5 他人主页（客人态，v3.2 → 第 10 步接真实接口）
+     - 入口：P2 客人态卡片头部的作者头像 / 姓名 → user.html?id=user_id
+     - 展示：头像 + 注册名 / TA 的勋章墙（仅已点亮）/ TA 发布的卡片
      ============================================================ */
 
-  var store = window.WishlistStore;
-  var CARDS = window.WISHLIST_CARDS || {};
-  var MEDALS = (window.WishlistMedals && window.WishlistMedals.MEDALS) || [];
+  var api = window.WishlistApi;
   var $ = function (sel) { return document.querySelector(sel); };
   var params = new URLSearchParams(window.location.search);
 
-  var name = (params.get('name') || '').trim() || '阿栗';
-  var initial = (params.get('initial') || '').trim();
-  var color = Number(params.get('color')) || 1;
+  var userId = (params.get('id') || '').trim();
 
-  var account = store ? store.getAccount() : null;
-  if (account && account.name === name) {
+  var account = api.getAccount();
+  if (account && userId && account.user_id === userId) {
     window.location.replace('me.html');
     return;
-  }
-
-  /* 按作者筛卡片（cards.js 的 6 张样本卡） */
-  var allCards = Object.keys(CARDS).map(function (id) {
-    var item = CARDS[id];
-    return {
-      id: id,
-      author: item.author,
-      initial: item.initial,
-      color: item.color,
-      time: item.time,
-      status: item.status,
-      title: item.title,
-      votes: item.votes,
-      comments: item.comments || []
-    };
-  });
-
-  var taCards = allCards.filter(function (card) { return card.author === name; });
-
-  if (!initial) {
-    initial = taCards.length ? taCards[0].initial : name.charAt(0).toUpperCase();
-  }
-  if (!params.get('color') && taCards.length) {
-    color = taCards[0].color;
   }
 
   var toast = $('#toast');
@@ -70,27 +40,27 @@
 
   var avatarEl = $('#userAvatar');
   var nameEl = $('#userName');
-  avatarEl.style.background = 'var(--color-avatar-' + color + ')';
-  avatarEl.textContent = initial;
-  nameEl.textContent = name;
+
+  function renderIdentity(user) {
+    avatarEl.style.background = 'var(--color-avatar-' + user.color + ')';
+    avatarEl.textContent = user.initial;
+    nameEl.textContent = user.name;
+  }
 
   /* ---------- TA 的勋章墙（客人态：仅展示已点亮） ---------- */
 
-  /* 对方已点亮勋章集：复用 medals.js 的 litMedalsFor（与 P2 评论区 M-06 一致，确定性） */
-  function renderMedalWall() {
+  function renderMedalWall(litMedals) {
     var wallEl = $('#medalWall');
-    if (!wallEl || !MEDALS.length) return;
+    if (!wallEl) return;
 
-    var litList = (window.WishlistMedals && window.WishlistMedals.litMedalsFor)
-      ? window.WishlistMedals.litMedalsFor(name)
-      : [];
-
-    if (!litList.length) {
+    if (!litMedals.length) {
       wallEl.innerHTML = '<p class="medal-wall__empty">TA 还没有点亮任何勋章</p>';
       return;
     }
 
-    wallEl.innerHTML = litList.map(function (medal) {
+    wallEl.innerHTML = litMedals.map(function (item) {
+      var medal = window.WishlistMedals.getMedal(item.medal_id);
+      if (!medal) return '';
       return '' +
         '<div class="medal-cell is-lit" role="button" tabindex="0" data-medal="' + medal.id + '" aria-label="查看勋章 ' + medal.name + ' 详情">' +
           window.WishlistMedals.medalSVG(medal, 72, true) +
@@ -99,9 +69,7 @@
     }).join('');
   }
 
-  renderMedalWall();
-
-  /* ---------- P7 勋章详情弹层（02 12.14，客人态：仅已点亮，无持有数量） ---------- */
+  /* ---------- P7 勋章详情弹层（客人态：仅已点亮，无持有数量） ---------- */
 
   function openMedalDetail(medal) {
     if (!medal) return;
@@ -139,26 +107,27 @@
 
   /* ---------- TA 的卡片 ---------- */
 
-  $('#userPostCount').textContent = taCards.length;
-
-  function totalVotes(card) {
-    var v = card.votes || {};
-    return (v.a || 0) + (v.b || 0) + (v.none || 0);
-  }
-
   var arrow = '<svg class="mini-item__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
 
-  var postsEl = $('#userPosts');
-  if (!taCards.length) {
-    postsEl.innerHTML = '<div class="mini-empty"><p class="mini-empty__text">TA 还没有发布卡片</p></div>';
-  } else {
-    postsEl.innerHTML = '<div class="mini-list">' + taCards.map(function (card) {
+  function renderPosts(cards) {
+    var postsEl = $('#userPosts');
+    var postCountEl = $('#userPostCount');
+    if (postCountEl) postCountEl.textContent = cards.length;
+
+    if (!postsEl) return;
+    if (!cards.length) {
+      postsEl.innerHTML = '<div class="mini-empty"><p class="mini-empty__text">TA 还没有发布卡片</p></div>';
+      return;
+    }
+
+    postsEl.innerHTML = '<div class="mini-list">' + cards.map(function (card) {
       var ended = card.status === 'ended';
-      var meta = totalVotes(card) + ' 人参与 · ' + card.comments.length + ' 条评论 · ' + card.time;
+      var title = card.title || '（未填标题）';
+      var meta = (card.vote_count || 0) + ' 人参与 · ' + (card.reason_count || 0) + ' 条评论 · ' + (card.time || '');
       return '' +
         '<button class="mini-item" type="button" data-id="' + esc(card.id) + '">' +
           '<span class="mini-item__main">' +
-            '<span class="mini-item__title">' + esc(card.title) + '</span>' +
+            '<span class="mini-item__title">' + esc(title) + '</span>' +
             '<span class="mini-item__meta">' + esc(meta) + '</span>' +
           '</span>' +
           '<span class="badge ' + (ended ? 'badge--ended' : 'badge--ongoing') + '">' + (ended ? '已结束' : '进行中') + '</span>' +
@@ -167,6 +136,7 @@
     }).join('') + '</div>';
   }
 
+  var postsEl = $('#userPosts');
   postsEl.addEventListener('click', function (event) {
     var item = event.target.closest ? event.target.closest('.mini-item') : null;
     if (item) {
@@ -187,4 +157,29 @@
   document.querySelectorAll('[data-toast]').forEach(function (el) {
     el.addEventListener('click', function () { showToast(el.dataset.toast); });
   });
+
+  /* ---------- 初始化 ---------- */
+
+  function fail() {
+    nameEl.textContent = '用户不存在';
+    renderMedalWall([]);
+    renderPosts([]);
+  }
+
+  function init() {
+    if (!userId) { fail(); return; }
+
+    api.getUser(userId).then(function (user) {
+      renderIdentity(user);
+      return Promise.all([
+        api.getUserMedals(userId),
+        api.getUserFeeds(userId)
+      ]);
+    }).then(function (results) {
+      renderMedalWall(results[0] || []);
+      renderPosts(results[1] || []);
+    }).catch(fail);
+  }
+
+  init();
 })();

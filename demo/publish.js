@@ -2,17 +2,17 @@
   'use strict';
 
   /* ============================================================
-     P3 发布 / 编辑卡片（v3.2，02 12.9；PRD 2.2-A）
+     P3 发布 / 编辑卡片（v3.2 → 第 10 步接真实接口）
      - 选项 A 必填；选项 B 可 AI 生成 / 手填 / 留空
-     - 标题选填（≤60）；标签最多 3 个（固定 10 个）；图片最多 9 张
-     - 编辑态：?id= 预填并保存回原卡片
+     - 标题选填（≤60）；标签最多 3 个；图片最多 9 张
+     - 编辑态：?id= 拉取后端预填并保存回原卡片
      ============================================================ */
 
-  var store = window.WishlistStore;
+  var api = window.WishlistApi;
   var $ = function (sel) { return document.querySelector(sel); };
   var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
-  var account = store.getAccount();
+  var account = api.getAccount();
   if (!account) {
     window.location.replace('claim.html');
     return;
@@ -20,8 +20,7 @@
 
   var params = new URLSearchParams(window.location.search);
   var editId = params.get('id');
-  var editingCard = editId ? store.getCard(editId) : null;
-  var editing = !!editingCard;
+  var editing = !!editId;
 
   var TAGS = ['数码', '穿搭', '美食', '生活', '职场', '恋爱', '学习', '游戏', '旅行', '家居'];
   var SAMPLE_IMAGES = [
@@ -71,16 +70,6 @@
     document.title = '愿望清单 · 编辑卡片';
     navTitle.textContent = '编辑卡片';
     publishBtn.textContent = '保存修改';
-  }
-
-  /* ---------- 预填（编辑态） ---------- */
-
-  if (editing) {
-    optA.value = editingCard.a || '';
-    optB.value = editingCard.b || '';
-    titleInput.value = editingCard.title || '';
-    state.tags = (editingCard.tags || []).slice(0, MAX_TAGS);
-    state.images = (editingCard.images || []).slice(0, MAX_IMAGES);
   }
 
   function syncTitleCount() {
@@ -140,7 +129,6 @@
 
     uploadGrid.innerHTML = html;
     imgCount.textContent = state.images.length + '/' + MAX_IMAGES;
-    /* v3.3：满 9 张提示（PRD 2.2-A #6 图片超限） */
     var limitEl = document.getElementById('imgLimitError');
     if (limitEl) limitEl.hidden = state.images.length < MAX_IMAGES;
   }
@@ -165,11 +153,10 @@
     }
   });
 
-  /* ---------- AI 生成选项 B（Demo 演示，不调用真实模型） ---------- */
+  /* ---------- AI 生成选项 B（Demo 演示） ---------- */
 
   var aiRound = 0;
 
-  /* v3.3：AI 预打标——按选项 A 关键词推荐 1-2 个标签（可取消/更换） */
   var TAG_HINTS = [
     [/数码|耳机|手机|电脑|键盘|相机/, ['数码']],
     [/穿搭|衣服|鞋|包|裙子|外套/, ['穿搭']],
@@ -193,7 +180,7 @@
   }
 
   function applyTagHints(text) {
-    if (!text || state.tags.length) return; // 已有标签时不覆盖，仅首次
+    if (!text || state.tags.length) return;
     var hints = suggestTags(text);
     if (hints.length) {
       state.tags = hints.filter(function (t) { return TAGS.indexOf(t) !== -1; }).slice(0, MAX_TAGS);
@@ -266,16 +253,26 @@
       images: state.images.slice()
     };
 
+    publishBtn.disabled = true;
+
     if (editing) {
-      store.updateCard(editId, payload);
-      store.setFlash('已保存修改');
-      window.location.href = 'detail.html?id=' + encodeURIComponent(editId);
+      api.updateFeed(editId, payload).then(function () {
+        api.setFlash('已保存修改');
+        window.location.href = 'detail.html?id=' + encodeURIComponent(editId);
+      }).catch(function (err) {
+        publishBtn.disabled = false;
+        showToast(err.message);
+      });
       return;
     }
 
-    store.addCard(payload);
-    store.setFlash('已发布，卡片已出现在广场顶部');
-    window.location.href = 'index.html';
+    api.createFeed(payload).then(function () {
+      api.setFlash('已发布，卡片已出现在广场顶部');
+      window.location.href = 'index.html';
+    }).catch(function (err) {
+      publishBtn.disabled = false;
+      showToast(err.message);
+    });
   });
 
   /* ---------- 返回 / 胶囊 ---------- */
@@ -288,9 +285,28 @@
     el.addEventListener('click', function () { showToast(el.dataset.toast); });
   });
 
-  /* ---------- 初始化 ---------- */
+  /* ---------- 初始化（编辑态异步预填） ---------- */
 
-  renderChips();
-  renderImages();
-  syncTitleCount();
+  function init() {
+    if (!editing) {
+      renderChips();
+      renderImages();
+      syncTitleCount();
+      return;
+    }
+    api.getFeed(editId).then(function (card) {
+      optA.value = card.options.a || '';
+      optB.value = card.options.b || '';
+      titleInput.value = card.title || '';
+      state.tags = (card.tags || []).slice(0, MAX_TAGS);
+      state.images = (card.images || []).slice(0, MAX_IMAGES);
+      renderChips();
+      renderImages();
+      syncTitleCount();
+    }).catch(function (err) {
+      showToast(err.message || '加载失败');
+    });
+  }
+
+  init();
 })();

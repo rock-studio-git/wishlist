@@ -9,7 +9,7 @@ export interface FeedWithOwner extends Feed {
 
 const FEED_COLS =
   'f.feed_id, f.owner_id, f.title, f.option_a, f.option_b, f.images, f.tags, f.status, f.end_type, ' +
-  'f.vote_a, f.vote_b, f.vote_none, f.vote_count, f.reason_count, f.created_at, f.expire_at, f.ended_at';
+  'f.vote_a, f.vote_b, f.vote_none, f.vote_count, f.reason_count, f.created_at, f.expire_at, f.ended_at, f.final_vote';
 
 const JOIN_OWNER =
   'FROM feed f JOIN account o ON o.user_id = f.owner_id';
@@ -33,6 +33,7 @@ function toView(row: Record<string, unknown>): FeedWithOwner {
     created_at: row.created_at as number,
     expire_at: row.expire_at as number,
     ended_at: row.ended_at as number | null,
+    final_vote: row.final_vote as FeedWithOwner['final_vote'],
     owner_username: row.owner_username as string,
     owner_avatar: row.owner_avatar as string,
     owner_is_bot: row.owner_is_bot as 0 | 1,
@@ -42,10 +43,10 @@ function toView(row: Record<string, unknown>): FeedWithOwner {
 const VOTE_COL: Record<VoteOption, string> = { a: 'vote_a', b: 'vote_b', none: 'vote_none' };
 
 export const feedRepository = {
-  /** 广场列表：仅进行中，时间倒序（含主人信息，不含票数分布由上层决定） */
-  listOngoing(): FeedWithOwner[] {
+  /** 广场列表：进行中排前 + 已结束保留，时间倒序（含主人信息，不含票数分布由上层决定） */
+  listAll(): FeedWithOwner[] {
     const rows = getDb()
-      .prepare(`SELECT ${FEED_COLS}, o.username AS owner_username, o.avatar AS owner_avatar, o.is_bot AS owner_is_bot ${JOIN_OWNER} WHERE f.status = 'ongoing' ORDER BY f.created_at DESC`)
+      .prepare(`SELECT ${FEED_COLS}, o.username AS owner_username, o.avatar AS owner_avatar, o.is_bot AS owner_is_bot ${JOIN_OWNER} ORDER BY (f.status = 'ongoing') DESC, f.created_at DESC`)
       .all() as Record<string, unknown>[];
     return rows.map(toView);
   },
@@ -67,14 +68,14 @@ export const feedRepository = {
   insert(feed: Feed): void {
     getDb()
       .prepare(
-        `INSERT INTO feed (feed_id, owner_id, title, option_a, option_b, images, tags, status, end_type, vote_a, vote_b, vote_none, vote_count, reason_count, created_at, expire_at, ended_at)
-         VALUES (@feed_id, @owner_id, @title, @option_a, @option_b, @images, @tags, @status, @end_type, @vote_a, @vote_b, @vote_none, @vote_count, @reason_count, @created_at, @expire_at, @ended_at)`,
+        `INSERT INTO feed (feed_id, owner_id, title, option_a, option_b, images, tags, status, end_type, vote_a, vote_b, vote_none, vote_count, reason_count, created_at, expire_at, ended_at, final_vote)
+         VALUES (@feed_id, @owner_id, @title, @option_a, @option_b, @images, @tags, @status, @end_type, @vote_a, @vote_b, @vote_none, @vote_count, @reason_count, @created_at, @expire_at, @ended_at, @final_vote)`,
       )
       .run(feed);
   },
 
   update(feedId: string, patch: Partial<Feed>): void {
-    const allowed = ['title', 'option_a', 'option_b', 'images', 'tags', 'status', 'end_type', 'ended_at'] as const;
+    const allowed = ['title', 'option_a', 'option_b', 'images', 'tags', 'status', 'end_type', 'ended_at', 'final_vote'] as const;
     const sets: string[] = [];
     const params: Record<string, unknown> = { feed_id: feedId };
     for (const key of allowed) {

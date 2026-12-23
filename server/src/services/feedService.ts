@@ -4,6 +4,7 @@ import { feedRepository, type FeedWithOwner } from '../repositories/feed.js';
 import { commentRepository } from '../repositories/comment.js';
 import { boxRepository } from '../repositories/box.js';
 import { AppError, ErrorCode } from '../errors.js';
+import type { VoteOption } from '../types/index.js';
 
 export interface CreateFeedInput {
   title?: string;
@@ -41,13 +42,14 @@ function serializeFeed(f: FeedWithOwner, withVotes: boolean) {
     created_at: f.created_at,
     expire_at: f.expire_at,
     ended_at: f.ended_at,
+    final_vote: f.final_vote,
   };
   return withVotes ? { ...base, votes: { a: f.vote_a, b: f.vote_b, none: f.vote_none } } : base;
 }
 
-/** 广场列表：仅进行中、时间倒序、不含票数分布 */
+/** 广场列表：进行中排前 + 已结束保留、时间倒序、不含票数分布 */
 export function listFeeds() {
-  return feedRepository.listOngoing().map((f) => serializeFeed(f, false));
+  return feedRepository.listAll().map((f) => serializeFeed(f, false));
 }
 
 /** 发帖：feed +1、主人待打赏盲盒 +1（同一事务） */
@@ -71,6 +73,7 @@ export function createFeed(ownerId: string, input: CreateFeedInput) {
     created_at: now,
     expire_at: now + 259200,
     ended_at: null,
+    final_vote: null,
   };
   const tx = getDb().transaction(() => {
     feedRepository.insert(feed);
@@ -88,13 +91,15 @@ export function getDetail(feedId: string, viewerId?: string) {
   const isOwner = !!viewerId && feed.owner_id === viewerId;
   const myRow = viewerId ? commentRepository.findActiveByFeedAuthor(feedId, viewerId) : undefined;
   const hasVoted = !!myRow && myRow.status === 'normal';
-  const withVotes = isOwner || hasVoted;
+  // 防跟风仅针对进行中：主人 / 已投票 / 已结束 均返回票数分布（PRD 2.3，03 v1.2）
+  const withVotes = isOwner || hasVoted || feed.status === 'ended';
 
   const comments = commentRepository.findByFeed(feedId).map((c) => ({
     comment_id: c.comment_id,
     author: { user_id: c.author_id, username: c.author_username, avatar: c.author_avatar },
     vote: c.vote,
     text: c.text,
+    status: c.status,
     is_adopted: c.is_adopted,
     created_at: c.created_at,
   }));
@@ -143,4 +148,16 @@ export function deleteFeed(ownerId: string, feedId: string) {
 export function getUserProfile(userId: string) {
   const feeds = feedRepository.findByOwner(userId).map((f) => serializeFeed(f, false));
   return { user_id: userId, feeds };
+}
+
+/** 回填结果：主人直接选定 A/B/none 结束卡片，不发盲盒（PRD 2.2-C #13，03 v1.2） */
+export function fillResult(ownerId: string, feedId: string, vote: VoteOption) {
+  const feed = feedRepository.findById(feedId);
+  if (!feed) throw new AppError(ErrorCode.CARD_NOT_FOUND, '卡片不存在', 404);
+  if (feed.owner_id !== ownerId) throw new AppError(ErrorCode.CARD_NOT_OWNER, '只有卡片主人才能回填结果', 403);
+  if (feed.status !== 'ongoing') throw new AppError(ErrorCode.CARD_ENDED, '卡片已结束，不能再回填', 409);
+
+  const now = Math.floor(Date.now() / 1000);
+  feedRepository.update(feedId, { status: 'ended', end_type: 'fill', ended_at: now, final_vote: vote });
+  return { feed_id: feedId, feed_status: 'ended' as const };
 }

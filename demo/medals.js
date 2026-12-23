@@ -123,9 +123,9 @@
     var fill = lit ? medal.color : '#ECEBE7';
     var feature = lit ? '#1F2521' : '#6B726C';
     var inner = medal.art();
-    /* 五官统一用 #1F2521；替换顺序：先把五官黑换成哨兵，再换形状色，最后哨兵还原为 feature */
+    /* 五官统一用 #1F2521；替换顺序：先把五官黑换成哨兵，再换形状色（全局），最后哨兵还原为 feature */
     inner = inner.replace(/#1F2521/g, '__FEATURE__');
-    inner = inner.replace(medal.color, fill);
+    inner = inner.split(medal.color).join(fill);
     inner = inner.replace(/__FEATURE__/g, feature);
     return '<svg class="medal' + (lit ? ' is-lit' : ' is-unlit') + '" width="' + size + '" height="' + size + '" viewBox="0 0 128 128" role="img" aria-label="' + medal.name + '">' + inner + '</svg>';
   }

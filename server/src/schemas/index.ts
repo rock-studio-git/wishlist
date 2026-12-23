@@ -3,7 +3,8 @@ import { z } from 'zod';
 /* 请求体 zod 校验（03 5.2 各接口入参） */
 
 const tagsSchema = z.array(z.string().min(1).max(12)).max(3).optional();
-const imagesSchema = z.array(z.string().url()).max(3).optional();
+// demo 期图片为相对路径（如 assets/cover-headphones.svg），上线期换 URL 图床；放宽为普通字符串
+const imagesSchema = z.array(z.string().min(1).max(200)).max(3).optional();
 
 export const createFeedSchema = z.object({
   title: z.string().trim().max(60).optional(),
@@ -28,4 +29,8 @@ export const voteSchema = z.object({
 
 export const adoptSchema = z.object({
   comment_id: z.string().min(1),
+});
+
+export const fillSchema = z.object({
+  vote: z.enum(['a', 'b', 'none']),
 });

@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { listFeeds, createFeed, getDetail, updateFeed, deleteFeed } from '../services/feedService.js';
+import { listFeeds, createFeed, getDetail, updateFeed, deleteFeed, fillResult } from '../services/feedService.js';
 import { vote, withdraw } from '../services/voteService.js';
 import { adopt } from '../services/adoptService.js';
 import { requireAuth, optionalAuth, type AuthRequest } from '../middleware/auth.js';
-import { createFeedSchema, updateFeedSchema, voteSchema, adoptSchema } from '../schemas/index.js';
+import { createFeedSchema, updateFeedSchema, voteSchema, adoptSchema, fillSchema } from '../schemas/index.js';
 
 export const feedsRouter = Router();
 
@@ -51,4 +51,10 @@ feedsRouter.post('/:id/votes/withdraw', requireAuth, (req: AuthRequest, res) => 
 feedsRouter.post('/:id/adopt', requireAuth, (req: AuthRequest, res) => {
   const input = adoptSchema.parse(req.body);
   res.json({ data: adopt(req.userId!, req.params.id, input.comment_id) });
+});
+
+/** POST /api/feeds/:id/fill —— 回填结果（结束卡片，不发盲盒） */
+feedsRouter.post('/:id/fill', requireAuth, (req: AuthRequest, res) => {
+  const input = fillSchema.parse(req.body);
+  res.json({ data: fillResult(req.userId!, req.params.id, input.vote) });
 });

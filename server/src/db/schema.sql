@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS feed (
   images       TEXT,                     -- JSON 数组
   tags         TEXT,                     -- JSON 数组（<=3）
   status       TEXT NOT NULL CHECK(status IN ('ongoing','ended')),
-  end_type     TEXT CHECK(end_type IN ('adopted','timeout')),
+  end_type     TEXT CHECK(end_type IN ('adopted','timeout','fill')),
   vote_a       INTEGER NOT NULL DEFAULT 0,
   vote_b       INTEGER NOT NULL DEFAULT 0,
   vote_none    INTEGER NOT NULL DEFAULT 0,
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS feed (
   reason_count INTEGER NOT NULL DEFAULT 0, -- 评论数 = 理由非空条数
   created_at   INTEGER NOT NULL,
   expire_at    INTEGER NOT NULL,           -- created_at + 259200（72h）
-  ended_at     INTEGER
+  ended_at     INTEGER,
+  final_vote   TEXT CHECK(final_vote IN ('a','b','none')) -- 最终选择（采纳/回填时有效）
 );
 CREATE INDEX IF NOT EXISTS idx_feed_status_created ON feed(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_feed_owner ON feed(owner_id);
