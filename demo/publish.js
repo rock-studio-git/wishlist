@@ -24,10 +24,12 @@
 
   var TAGS = ['数码', '穿搭', '美食', '生活', '职场', '恋爱', '学习', '游戏', '旅行', '家居'];
   var SAMPLE_IMAGES = [
-    { src: 'assets/cover-headphones.svg', alt: '耳机与海边假期的插画' },
-    { src: 'assets/room-1.svg', alt: '老小区窗边的绿植' },
-    { src: 'assets/room-2.svg', alt: '傍晚的新小区' },
-    { src: 'assets/room-3.svg', alt: '沙发与落地灯' }
+    { src: 'assets/images/headphones.jpg', alt: '一副黑色头戴式耳机' },
+    { src: 'assets/images/cat.jpg', alt: '趴在竹竿上的猫' },
+    { src: 'assets/images/coffee.jpg', alt: '一杯拉花咖啡' },
+    { src: 'assets/images/beach.jpg', alt: '海边度假' },
+    { src: 'assets/images/cake.jpg', alt: '切块蛋糕甜品' },
+    { src: 'assets/images/plants.jpg', alt: '窗边绿植' }
   ];
   var MAX_TAGS = 3;
   var MAX_IMAGES = 9;
