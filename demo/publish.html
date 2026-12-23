@@ -124,6 +124,19 @@
         <button class="btn btn--primary" id="publishBtn" type="button">发布卡片</button>
       </footer>
 
+      <!-- 发布成功弹窗：获得 1 个盲盒（02 6.10 弹窗规范，发帖 +1 盲盒） -->
+      <div class="dialog publish-success" id="publishSuccess" role="dialog" aria-modal="true" aria-labelledby="publishSuccessTitle" hidden>
+        <div class="dialog__mask"></div>
+        <div class="dialog__panel publish-success__panel">
+          <div class="publish-success__art" id="publishSuccessArt" aria-hidden="true"></div>
+          <h2 class="dialog__title" id="publishSuccessTitle">发布成功</h2>
+          <p class="dialog__desc">你获得了 <strong>1 个盲盒</strong>，可在采纳评论时赠送给对方</p>
+          <div class="dialog__actions dialog__actions--single">
+            <button class="btn btn--primary" type="button" id="publishSuccessOk">知道了</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Toast -->
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -131,6 +144,7 @@
   </div>
 
   <script src="api.js"></script>
+  <script src="medals.js"></script>
   <script src="publish.js"></script>
 </body>
 </html>

@@ -1052,6 +1052,35 @@
   color: var(--color-gold-deep);
 }
 
+/* ---------- 发布成功弹窗（发帖 +1 盲盒提示，02 6.10） ---------- */
+
+.dialog__actions--single {
+  grid-template-columns: 1fr;
+}
+
+.publish-success__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 40px;
+}
+
+.publish-success__art {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.publish-success__art .blindbox {
+  filter: drop-shadow(0 4px 12px rgba(31, 37, 33, 0.14));
+}
+
+.publish-success .dialog__desc strong {
+  color: var(--color-ink-1);
+  font-weight: var(--font-weight-bold);
+}
+
 /* ---------- M-06 评论区勋章位（02 12.14，v3.5） ---------- */
 
 .comment__medals {

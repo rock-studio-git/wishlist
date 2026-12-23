@@ -269,12 +269,28 @@
     }
 
     api.createFeed(payload).then(function () {
-      api.setFlash('已发布，卡片已出现在广场顶部');
-      window.location.href = 'index.html';
+      openPublishSuccess();
     }).catch(function (err) {
       publishBtn.disabled = false;
       showToast(err.message);
     });
+  });
+
+  /* ---------- 发布成功弹窗：获得 1 个盲盒 ---------- */
+
+  var publishSuccess = $('#publishSuccess');
+  var publishSuccessArt = $('#publishSuccessArt');
+
+  function openPublishSuccess() {
+    if (window.WishlistMedals) {
+      publishSuccessArt.innerHTML = window.WishlistMedals.boxSVG(72);
+    }
+    publishSuccess.hidden = false;
+    $('#publishSuccessOk').focus();
+  }
+
+  $('#publishSuccessOk').addEventListener('click', function () {
+    window.location.href = 'index.html';
   });
 
   /* ---------- 返回 / 胶囊 ---------- */
